@@ -1,0 +1,2963 @@
+<title>Auriboom Chess</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap">
+<style>
+/* Layout: one portrait column with three screens. Menu (logo, Foxy and Maple chatting, a big Level button),
+   the Level page (the lesson list), and a lesson (Foxy and her speech bubble on top, the full 8x8 board,
+   Maple between the two big buttons at the bottom). A single deliberate look (no dark mode): a calm
+   pale-blue ground from the logo, with the characters' own colours as accents. */
+:root {
+  --sky: #D3ECFA;
+  --leaf: #5FA84A;
+  --cream: #FFF8E6;
+  --ink: #3B2416;
+  --fox: #F27D16;
+  --maple: #C8372A;
+  --sun: #FFC83D;
+  --wood: #9A5A2B;
+  --sq-light: #F0F7D2;
+  --sq-dark: #9CCB74;
+  --display: 'Baloo 2', 'Nunito', ui-rounded, 'Trebuchet MS', system-ui, sans-serif;
+  --body: 'Nunito', ui-rounded, system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image: linear-gradient(rgba(255, 255, 255, .14), rgba(255, 255, 255, .14)), url("img/garden.webp");
+  background-size: cover, cover; background-position: center, 56% 100%; background-repeat: no-repeat;
+}
+html, body { min-height: 100%; }
+body {
+  /* the Auriboom garden scene sits on a fixed layer behind everything (body::before); this colour shows while it loads */
+  background-color: var(--sky);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 16px;
+}
+.app {
+  max-width: 600px;
+  margin: 0 auto;
+  padding-block: 12px 28px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ---------- menu ---------- */
+.menu { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; padding-top: 10px; }
+.titlecard { display: flex; flex-direction: column; gap: 2px; padding: 8px 22px 10px; background: rgba(255, 248, 230, .94); border: 3px solid var(--ink); border-radius: 24px; box-shadow: 0 5px 0 rgba(59, 36, 22, .3); }
+.menu h1 { margin: 0; font: 800 clamp(2rem, 9vw, 2.8rem)/1.05 var(--display); text-wrap: balance; }
+.menu h1 .w { display: inline-block; white-space: nowrap; }
+.menu h1 .w span { color: var(--c); -webkit-text-stroke: .11em var(--ink); paint-order: stroke fill; text-shadow: 0 .06em 0 rgba(59, 36, 22, .35); letter-spacing: .01em; }
+.menu p { margin: 0; font: 600 1.1rem/1.4 var(--body); }
+.logo { display: block; width: min(52vw, 190px); height: auto; aspect-ratio: 1; filter: drop-shadow(0 6px 0 rgba(59, 36, 22, .18)); }
+.levels { width: 100%; max-width: 460px; display: grid; gap: 12px; margin-top: 4px; }
+.levelbtn {
+  appearance: none; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 84px; padding: 10px 20px 10px 24px;
+  background: var(--sun); color: var(--ink); border: 3px solid var(--ink); border-radius: 28px; box-shadow: 0 6px 0 var(--ink);
+  cursor: pointer; text-align: left; font: 800 1.7rem/1.05 var(--display); -webkit-tap-highlight-color: transparent;
+}
+.levelbtn.gamebtn { background: linear-gradient(135deg, #FFD166, #FF8A3D); }
+.levelbtn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink); }
+.levelbtn:focus-visible { outline: 4px solid var(--maple); outline-offset: 3px; }
+.levelbtn .fn { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.levelbtn small { font: 700 .9rem/1.3 var(--body); }
+.levelbtn .arr { flex: none; width: 30px; height: 30px; }
+
+/* ---------- Foxy and Maple chatting (menu and level page) ---------- */
+.duo { display: flex; align-items: flex-end; justify-content: center; gap: 10px; width: 100%; }
+.dcell { flex: 1; min-width: 0; max-width: 210px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.dbub {
+  position: relative; width: 100%; min-height: 66px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  text-align: center; background: var(--cream); border: 3px solid var(--ink); border-radius: 18px; padding: 6px 10px;
+  font: 600 .98rem/1.25 var(--display); opacity: 0; transform: scale(.92) translateY(6px); transition: opacity .2s, transform .2s;
+}
+.dbub.on { opacity: 1; transform: none; }
+.dbub::after {
+  content: ""; position: absolute; left: 50%; bottom: -10px; width: 14px; height: 14px; background: var(--cream);
+  border-right: 3px solid var(--ink); border-bottom: 3px solid var(--ink); transform: translateX(-50%) rotate(45deg);
+}
+.dbub b, .bubble .who { font: 800 .64rem/1.2 var(--body); letter-spacing: .1em; text-transform: uppercase; }
+.dcell[data-who="foxy"] .dbub b, .bubble.foxy-says .who { color: #B35300; }
+.dcell[data-who="maple"] .dbub b, .bubble.maple-says .who { color: var(--maple); }
+.dchar {
+  appearance: none; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; width: 100%; height: 150px;
+  display: flex; align-items: flex-end; justify-content: center; border-radius: 16px; -webkit-tap-highlight-color: transparent;
+}
+.dchar:focus-visible { outline: 4px solid var(--maple); outline-offset: 2px; }
+.duo.small .dchar { height: 100px; }
+.duo.small .dbub { min-height: 54px; font-size: .9rem; }
+
+/* ---------- level page and lesson header ---------- */
+.levelpage, #lesson { display: flex; flex-direction: column; gap: 14px; }
+.top { display: flex; align-items: center; gap: 12px; }
+.lesson-name { flex: 1; min-width: 0; font: 800 1.2rem/1.1 var(--display); letter-spacing: .02em; padding: 6px 14px; background: rgba(255, 248, 230, .94); border: 3px solid var(--ink); border-radius: 18px; }
+.lesson-name small { display: block; font: 800 .7rem/1.2 var(--body); letter-spacing: .12em; text-transform: uppercase; opacity: .7; }
+.dots { display: flex; gap: 8px; align-items: center; justify-content: center; align-self: center; padding: 7px 14px; background: rgba(255, 248, 230, .94); border: 3px solid var(--ink); border-radius: 20px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ink); background: transparent; transition: transform .2s; }
+.dot.done { background: var(--leaf); }
+.dot.on { background: var(--sun); transform: scale(1.3); }
+.folder-body { display: grid; gap: 10px; width: 100%; max-width: 460px; margin: 0 auto; }
+.lesson {
+  appearance: none; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 8px 16px 8px 10px;
+  background: var(--cream); color: var(--ink); border: 3px solid var(--ink); border-radius: 20px;
+  font: 800 1.2rem/1.1 var(--display); text-align: left; cursor: default;
+  background: #EAE3CF; color: #7A6A5B; border-color: #8E7E6E;
+  -webkit-tap-highlight-color: transparent;
+}
+.lesson.ready { background: var(--sun); color: var(--ink); border-color: var(--ink); cursor: pointer; box-shadow: 0 5px 0 var(--ink); }
+.lesson.ready:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
+.lesson:focus-visible { outline: 4px solid var(--maple); outline-offset: 3px; }
+.lesson .num { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--cream); border: 3px solid currentColor; font-size: 1.1rem; }
+.lesson .ln { flex: 1; min-width: 0; }
+.lesson .tag { display: inline-flex; align-items: center; gap: 6px; font: 800 .85rem/1 var(--body); letter-spacing: .04em; text-transform: uppercase; }
+.lesson.ready .tag { font-size: 1rem; }
+.tag svg { width: 20px; height: 20px; }
+
+
+/* ---------- progress, rewards, stickers ---------- */
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: rgba(255, 248, 230, .96); border: 3px solid var(--ink); border-radius: 20px; font: 800 1.05rem/1 var(--display); color: var(--ink); }
+.chip svg { width: 22px; height: 24px; }
+.menurow { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; }
+.dotsrow { display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.lesson .num.tick { background: var(--leaf, #6DBE45); }
+.lesson.nextup { animation: nextup 1.3s ease-in-out infinite; }
+@keyframes nextup { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.025); } }
+.lesson .tag.up { background: var(--maple); color: #fff; padding: 6px 10px; border-radius: 14px; }
+.board.nudge .sq.glow, .board.nudge .sq.hint { animation: nudge .45s ease-in-out infinite alternate; z-index: 2; }
+@keyframes nudge { to { transform: scale(1.16); } }
+.foe.threat.danger svg { filter: drop-shadow(0 0 3px #E8402F) drop-shadow(0 0 8px #E8402F); }
+.carrotpop { position: fixed; left: 50%; top: 24%; z-index: 30; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 10px 18px; background: var(--sun); border: 3px solid var(--ink); border-radius: 24px; font: 800 1.5rem/1 var(--display); box-shadow: 0 5px 0 var(--ink); animation: popup 1.6s ease-out forwards; pointer-events: none; }
+.carrotpop svg { width: 30px; height: 34px; }
+@keyframes popup { 0% { opacity: 0; transform: translate(-50%, 20px) scale(.7); } 18% { opacity: 1; transform: translate(-50%, 0) scale(1.08); } 80% { opacity: 1; transform: translate(-50%, -16px) scale(1); } 100% { opacity: 0; transform: translate(-50%, -30px); } }
+.reward { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 20px; background: rgba(59, 36, 22, .6); }
+.reward .card { display: grid; gap: 12px; justify-items: center; width: min(340px, 100%); padding: 22px 20px; background: var(--cream); border: 4px solid var(--ink); border-radius: 28px; text-align: center; box-shadow: 0 8px 0 var(--ink); animation: rwd .5s cubic-bezier(.3, 1.4, .5, 1); }
+@keyframes rwd { from { transform: scale(.6); opacity: 0; } }
+.reward .card small { font: 800 .8rem/1 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--maple); }
+.reward .card b { font: 800 1.6rem/1.1 var(--display); }
+.reward .big { width: 150px; height: 150px; animation: spinin .9s cubic-bezier(.3, 1.3, .5, 1); }
+@keyframes spinin { from { transform: rotate(-200deg) scale(.2); } }
+.stickerbook { display: grid; gap: 14px; }
+.stickergrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%; max-width: 460px; margin: 0 auto; }
+.sticker { display: grid; justify-items: center; gap: 4px; padding: 10px 6px; background: rgba(255, 248, 230, .94); border: 3px solid var(--ink); border-radius: 20px; font: 800 .8rem/1.1 var(--body); text-align: center; }
+.sticker svg { width: 76px; height: 76px; }
+.sticker.locked svg { filter: grayscale(1) brightness(1.5); opacity: .4; }
+.sticker.locked { opacity: .8; }
+.parent { display: grid; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 2px dashed rgba(59, 36, 22, .3); }
+.parent h3 { margin: 0; font: 800 1.05rem/1 var(--display); }
+.parent ul { margin: 0; padding-left: 20px; display: grid; gap: 2px; font-size: .95rem; }
+
+/* ---------- level 2 pieces ---------- */
+.foe.xp { transition: left .38s cubic-bezier(.3, 1.25, .5, 1), top .38s cubic-bezier(.3, 1.25, .5, 1); }
+.foe.xp svg { height: 104%; }
+/* the character pieces: each one is sized by its own height so the pawn is small and the king is tall */
+.king img.pc, .foe img.pc { width: 98%; height: 98%; max-width: none; object-fit: contain; object-position: center bottom; margin-bottom: 1%; filter: drop-shadow(0 2px 1px rgba(0, 0, 0, .35)); }
+.foe.threat img.pc, .foe.xp.threat img.pc { filter: drop-shadow(0 0 3px #E8402F) drop-shadow(0 0 8px #E8402F); }
+.foe.threat.danger img.pc { filter: drop-shadow(0 0 3px #E8402F) drop-shadow(0 0 8px #E8402F); }
+.foe.sel { z-index: 3; }
+.foe.sel svg, .foe.sel img { transform: translateY(-8%) scale(1.08); }
+.foe.pop svg, .foe.pop img { animation: xpop .45s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes xpop { from { transform: scale(.3); } to { transform: scale(1); } }
+/* ---------- buttons ---------- */
+.btn {
+  appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 60px; padding: 0 24px; border-radius: 30px;
+  font: 800 1.2rem/1 var(--display); color: var(--ink); background: var(--sun);
+  border: 3px solid var(--ink); box-shadow: 0 5px 0 var(--ink); cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
+.btn:focus-visible, .icon-btn:focus-visible { outline: 4px solid var(--maple); outline-offset: 3px; }
+.btn[disabled] { opacity: .45; cursor: default; box-shadow: 0 2px 0 var(--ink); transform: translateY(3px); }
+.btn.round { width: 60px; padding: 0; background: var(--cream); border-radius: 50%; }
+/* the Next button wiggles gently whenever it is the thing to press */
+.btn.attn:not([disabled]) { animation: nudge 1.6s ease-in-out infinite; }
+@keyframes nudge {
+  0%, 100% { transform: none; box-shadow: 0 5px 0 var(--ink); }
+  50% { transform: translateY(-3px) scale(1.05); box-shadow: 0 8px 0 var(--ink), 0 0 0 7px rgba(255, 200, 61, .55); }
+}
+/* grown-up voice picker */
+.voicebtn { margin-top: 2px; }
+.songs { display: grid; gap: 10px; justify-items: center; }
+.btn.songbtn { background: var(--sun); white-space: nowrap; }
+.btn.songbtn[aria-pressed="true"] { background: #2F7D32; color: #fff; }
+.tallybox { position: relative; }
+.songrow { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); z-index: 3; }
+.voicepanel {
+  width: 100%; max-width: 460px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; text-align: left; padding: 12px 14px;
+  background: var(--cream); border: 3px solid var(--ink); border-radius: 20px;
+}
+.voicepanel p { margin: 0; font: 600 .9rem/1.35 var(--body); }
+.vrow { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.vrow label { flex: none; width: 52px; font: 800 .95rem/1 var(--display); }
+.vrow select {
+  flex: 1; min-width: 0; min-height: 44px; padding: 0 8px; font: 700 .95rem/1.2 var(--body); color: var(--ink);
+  background: #fff; border: 3px solid var(--ink); border-radius: 14px;
+}
+.vrow select:focus-visible, .vrow .btn:focus-visible { outline: 4px solid var(--maple); outline-offset: 2px; }
+.vrow .btn { min-height: 44px; padding: 0 14px; font-size: .95rem; box-shadow: 0 3px 0 var(--ink); }
+.recorded { min-width: 0; }
+.recorded summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font: 800 1rem/1.2 var(--display); }
+.recorded summary:focus-visible { outline: 4px solid var(--maple); outline-offset: 2px; border-radius: 10px; }
+.reclist { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 8px; }
+.rec {
+  appearance: none; display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; min-height: 44px; padding: 6px 12px;
+  text-align: left; cursor: pointer; background: #fff; color: var(--ink); border: 3px solid var(--ink); border-radius: 14px;
+  font: 600 .95rem/1.25 var(--body); -webkit-tap-highlight-color: transparent;
+}
+.rec:active { background: var(--sun); }
+.rec:focus-visible { outline: 4px solid var(--maple); outline-offset: 2px; }
+.rec svg { flex: none; width: 22px; height: 22px; }
+.rec span { min-width: 0; display: flex; flex-direction: column; }
+.rec b { font: 800 .64rem/1.2 var(--body); letter-spacing: .1em; text-transform: uppercase; color: #B35300; }
+.rec i { font-style: normal; overflow-wrap: anywhere; }
+.btn.small { min-height: 48px; padding: 0 16px; font-size: 1rem; border-radius: 24px; box-shadow: 0 4px 0 var(--ink); background: var(--cream); }
+.btn.small:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--ink); }
+.icon-btn {
+  appearance: none; width: 48px; height: 48px; border-radius: 50%; padding: 0; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--cream); color: var(--ink); border: 3px solid var(--ink);
+}
+.btn svg, .icon-btn svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.btn.small svg { width: 24px; height: 24px; }
+
+/* ---------- characters ---------- */
+.char { position: relative; flex: none; display: flex; align-items: flex-end; justify-content: center; }
+.foxy { width: 104px; height: 124px; }
+.maple { width: 116px; height: 130px; }
+.pose { display: flex; align-items: flex-end; justify-content: center; height: 100%; transform-origin: 50% 100%; animation: breathe 3.6s ease-in-out infinite; }
+.maple .pose, .dcell[data-who="maple"] .pose { animation-delay: -1.4s; }
+.pose img { display: block; width: auto; max-width: none; transform-origin: 50% 100%; }
+.rig { position: relative; display: block; flex: none; }
+.rigsvg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.talking .pose { animation: talk .9s ease-in-out infinite; }
+.pose.hop { animation: hop .8s ease-out 2; }
+.pose.cheer { animation: hop .6s ease-out 1; }
+.pose.tilt { animation: tilt .7s ease-in-out; }
+@keyframes breathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.025); } }
+@keyframes talk { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-2px) rotate(-.7deg); } }
+@keyframes hop { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-22px) scaleY(1.04); } 60% { transform: translateY(0) scaleY(.96); } 80% { transform: translateY(-8px); } }
+@keyframes tilt { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-7deg); } 70% { transform: rotate(5deg); } }
+
+/* ---------- guide + bubble (in a lesson) ---------- */
+.guide { display: flex; align-items: flex-end; gap: 14px; }
+.bubble {
+  position: relative; flex: 1; min-width: 0; min-height: 6.4em; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px;
+  background: var(--cream); border: 3px solid var(--ink); border-radius: 22px; padding: 12px 16px;
+  font: 600 clamp(1.05rem, 4.2vw, 1.3rem)/1.35 var(--display);
+}
+.bubble::before {
+  content: ""; position: absolute; left: -11px; bottom: 26px; width: 16px; height: 16px;
+  background: var(--cream); border-left: 3px solid var(--ink); border-bottom: 3px solid var(--ink); transform: rotate(45deg);
+}
+.bubble.maple-says::before { display: none; }
+.bubble.swap { animation: swap .3s ease-out; }
+@keyframes swap { 0% { transform: scale(.96); opacity: .5; } 100% { transform: scale(1); opacity: 1; } }
+
+/* ---------- board (8 x 8, the real size) ---------- */
+.board-wrap {
+  position: relative; width: 100%; max-width: 520px; margin: 0 auto; padding: 7px;
+  background: var(--wood); border: 3px solid var(--ink); border-radius: 16px; box-shadow: 0 6px 0 rgba(59, 36, 22, .35);
+}
+.board { position: relative; display: grid; grid-template-columns: repeat(8, 1fr); aspect-ratio: 1; border: 3px solid var(--ink); border-radius: 6px; overflow: hidden; }
+.sq {
+  position: relative; appearance: none; border: 0; margin: 0; padding: 0; min-width: 0; min-height: 0;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  background: var(--sq-light); font: inherit; color: var(--ink); -webkit-tap-highlight-color: transparent;
+}
+.sq.dark { background: var(--sq-dark); }
+.sq:focus-visible { outline: 4px solid var(--maple); outline-offset: -4px; z-index: 3; }
+.sq.nope { animation: nope .4s; }
+.mistake { position: absolute; width: 12.5%; height: 12.5%; z-index: 4; display: flex; align-items: center; justify-content: center; background: rgba(200, 55, 42, .38); box-shadow: inset 0 0 0 3px #C8372A; pointer-events: none; animation: mistake 1.2s ease-out forwards; }
+.mistake svg { width: 72%; height: 72%; }
+@keyframes mistake { 0% { transform: scale(.5); opacity: 0; } 15% { transform: scale(1.12); opacity: 1; } 30% { transform: scale(1); } 75% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes nope { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.lab { position: absolute; font: 800 .56rem/1 var(--body); opacity: .6; pointer-events: none; }
+.lab.r { top: 3px; left: 3px; }
+.lab.f { bottom: 3px; right: 3px; }
+.sq.glow { background-image: linear-gradient(rgba(255, 200, 61, .62), rgba(255, 200, 61, .62)); box-shadow: inset 0 0 0 3px var(--fox); animation: glowp 1.2s ease-in-out infinite; }
+@keyframes glowp { 50% { filter: brightness(1.12); } }
+.tally .target { font: 800 1.3rem/1 var(--display); color: var(--maple); padding-right: 6px; }
+.sq.hint::before { content: ""; width: 32%; height: 32%; border-radius: 50%; background: rgba(255, 255, 255, .9); box-shadow: 0 0 0 3px var(--fox); }
+.sq.pulse::before { background: var(--sun); animation: pulse 1.3s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { transform: scale(.8); opacity: .75; } 50% { transform: scale(1.2); opacity: 1; } }
+.item { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.item svg { width: 70%; height: 70%; animation: pop .4s ease-out; }
+.item .trail { width: 24%; height: 24%; border-radius: 50%; background: rgba(59, 36, 22, .22); }
+@keyframes pop { 0% { transform: scale(0) rotate(-40deg); } 70% { transform: scale(1.25) rotate(8deg); } 100% { transform: scale(1) rotate(0); } }
+.king {
+  position: absolute; left: 0; top: 0; width: 12.5%; height: 12.5%; z-index: 2; pointer-events: none;
+  display: flex; align-items: center; justify-content: center;
+  transform: translate(calc(var(--kc) * 100%), calc(var(--kr) * 100%));
+  transition: transform .38s cubic-bezier(.3, 1.35, .5, 1);
+}
+.king { align-items: flex-end; }
+.king img { height: 142%; width: auto; max-width: none; margin-bottom: 2%; filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 3px 2px rgba(0, 0, 0, .3)); }
+.foes { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.foe { position: absolute; width: 12.5%; height: 12.5%; display: flex; align-items: flex-end; justify-content: center; }
+.foe svg { height: 118%; width: auto; margin-bottom: 3%; filter: drop-shadow(0 2px 1px rgba(0, 0, 0, .35)); }
+.foe.threat svg { filter: drop-shadow(0 0 3px #E8402F) drop-shadow(0 0 7px #E8402F); }
+.foe.gone svg { animation: poof .45s ease-in forwards; }
+@keyframes poof { to { transform: scale(.2) rotate(40deg); opacity: 0; } }
+.king.bump svg { animation: kingbump .55s ease-out; }
+@keyframes kingbump { 0%, 100% { transform: translateY(0); } 25% { transform: translateY(-14%); } 45% { transform: translateY(0) translateX(-4%); } 65% { transform: translateY(-5%) translateX(4%); } }
+.king svg { height: 118%; width: auto; margin-bottom: 3%; filter: drop-shadow(0 2px 1px rgba(0, 0, 0, .35)); }
+.king.hop svg { animation: kinghop .45s ease-out; }
+.king.hop img { animation: kinghop .45s ease-out; }
+@keyframes kinghop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-16%) scale(1.06); } }
+.fx { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+.spark { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; animation: rise 1s ease-out forwards; }
+.spark svg { width: 100%; height: 100%; }
+@keyframes rise { 0% { transform: translate(0, 0) scale(.3); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(1.1) rotate(120deg); opacity: 0; } }
+.tally { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 30px; margin: 12px auto 0; width: fit-content; max-width: 100%; flex-wrap: wrap; }
+.tally:not(:empty) { padding: 6px 14px; background: rgba(255, 248, 230, .94); border: 3px solid var(--ink); border-radius: 20px; }
+.tally svg { width: 28px; height: 28px; }
+.slot { fill: rgba(255, 255, 255, .6); stroke: var(--ink); stroke-width: 1.6; }
+.slot.on { fill: var(--sun); }
+.foot { width: 14px; height: 14px; border-radius: 50%; background: var(--wood); border: 2px solid var(--ink); }
+
+/* ---------- bottom row ---------- */
+.bottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+.bottom .btn { margin-bottom: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}
+@media (min-width: 700px) {
+  .foxy { width: 130px; height: 154px; }
+  .maple { width: 140px; height: 158px; }
+  .bubble { font-size: 1.45rem; }
+  .dbub { font-size: 1.1rem; }
+  .dchar { height: 190px; }
+  .duo.small .dchar { height: 120px; }
+}
+</style>
+
+<main class="app">
+  <section class="menu" id="menu">
+    <img class="logo" src="img/auriboom_logo.webp" alt="Auriboom logo: a smiling fox with music notes and stars" width="560" height="560">
+    <div class="titlecard">
+      <h1 aria-label="Auriboom Chess"><span class="w" aria-hidden="true"><span style="--c:#FF7A1A">A</span><span style="--c:#FFB300">u</span><span style="--c:#2DB36A">r</span><span style="--c:#1FA8D6">i</span><span style="--c:#8B5CF6">b</span><span style="--c:#F0468A">o</span><span style="--c:#FF7A1A">o</span><span style="--c:#FFB300">m</span></span> <span class="w" aria-hidden="true"><span style="--c:#2DB36A">C</span><span style="--c:#1FA8D6">h</span><span style="--c:#8B5CF6">e</span><span style="--c:#F0468A">s</span><span style="--c:#FF7A1A">s</span></span></h1>
+      <p>Learn with Foxy and Maple</p>
+    </div>
+    <div class="duo" id="menuDuo"></div>
+    <div class="levels" id="levelBtns"></div>
+    <div class="menurow"><button class="btn small" id="stickersBtn" type="button">My stickers <span id="stickerCount"></span></button><span class="chip" id="menuCarrots"></span><span class="chip" id="menuStreak"></span></div>
+    <button class="btn small voicebtn" id="voicesBtn" type="button" aria-expanded="false" aria-controls="voicePanel">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>
+      Grown-ups
+    </button>
+    <div class="voicepanel" id="voicePanel" hidden>
+      <div class="parent" style="margin-top:0;padding-top:0;border:0"><h3>Progress</h3><p id="progText"></p><ul id="progList"></ul><button class="btn small" id="resetBtn" type="button">Reset progress</button></div>
+      <div class="parent"><h3>More from Auriboom</h3><p>Watch Foxy and Maple cartoons and songs on YouTube.</p><a class="btn small" id="ytLink" href="https://www.youtube.com/@auriboom" target="_blank" rel="noopener noreferrer">Watch on YouTube</a></div>
+    </div>
+  </section>
+
+  <section class="levelpage" id="levelPage" hidden>
+    <header class="top">
+      <button class="btn small" id="levelBack" type="button" aria-label="Back to the menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>
+        Menu
+      </button>
+      <div class="lesson-name"><small id="levelNote"></small><span id="levelName"></span></div>
+    </header>
+    <div class="duo small" id="levelDuo"></div>
+    <div class="folder-body" id="lessonList"></div>
+  </section>
+
+  <section class="levelpage" id="stickers" hidden>
+    <header class="top">
+      <button class="btn small" id="stickersBack" type="button" aria-label="Back to the menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>
+        Menu
+      </button>
+      <div class="lesson-name"><small>Collect them all</small><span>My stickers</span></div>
+    </header>
+    <div class="stickerbook"><div class="stickergrid" id="stickerGrid"></div></div>
+  </section>
+
+  <section id="lesson" hidden>
+    <header class="top">
+      <button class="btn small" id="lessonsBtn" type="button" aria-label="Back to the lessons">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>
+        Lessons
+      </button>
+      <div class="lesson-name"><small id="lessonNum">Lesson 2</small><span id="lessonTitle">The King</span></div>
+      <button class="icon-btn" id="muteBtn" type="button" aria-pressed="false" aria-label="Turn sound off" title="Sound on or off"></button>
+    </header>
+    <div class="dotsrow"><div class="dots" id="dots" role="img" aria-label="Lesson progress"></div><span class="chip" id="lessonCarrots"></span></div>
+
+    <div class="guide">
+      <div class="char foxy" id="foxyChar"><div class="pose" id="foxyPose"><img id="foxyImg" alt="Foxy the fox"></div></div>
+      <div class="bubble foxy-says" id="bubble" aria-live="polite"><b class="who" id="who">Foxy</b><span id="bubText"></span></div>
+    </div>
+
+    <div>
+      <div class="board-wrap">
+        <div class="board" id="board" role="group" aria-label="Chess board with eight rows and eight columns">
+          <div class="king" id="king" style="--kr:7;--kc:4"></div>
+          <div class="foes" id="foes"></div>
+          <div class="foes" id="xEl"></div>
+        </div>
+        <div class="fx" id="fx"></div>
+      </div>
+      <div class="tallybox"><div class="tally" id="tally" aria-live="polite"></div>
+    </div>
+
+    <div class="bottom">
+      <button class="btn round" id="hearBtn" type="button" aria-label="Hear it again" title="Hear it again">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+      </button>
+      <div class="char maple" id="mapleChar"><div class="pose" id="maplePose"><img id="mapleImg" alt="Maple the beaver"></div></div>
+      <button class="btn" id="nextBtn" type="button" disabled>
+        <span id="nextLabel">Next</span>
+        <svg id="nextIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+  </section>
+</main>
+<div class="reward" id="reward" hidden role="dialog" aria-label="New sticker"><div class="card"><small>New sticker!</small><div class="big" id="rewardArt"></div><b id="rewardName"></b><button class="btn" id="rewardOk" type="button">Yay!</button></div></div>
+<div class="carrotpop" id="carrotPop" hidden></div>
+
+<script>
+/* PURE: king rules on the full 8x8 board. [row, column], row 0 is the top (rank 8). */
+const SIZE = 8;
+function inBoard(p) { return p[0] >= 0 && p[0] < SIZE && p[1] >= 0 && p[1] < SIZE; }
+function isKingMove(a, b) { return Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])) === 1; }
+function neighbors(p) {
+  const out = [];
+  for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+    if (!dr && !dc) continue;
+    const q = [p[0] + dr, p[1] + dc];
+    if (inBoard(q)) out.push(q);
+  }
+  return out;
+}
+function minMoves(a, b) { return Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])); }
+function squareName(p) { return 'abcdefgh'[p[1]] + (SIZE - p[0]); }
+function direction(from, to) {
+  const dr = to[0] - from[0], dc = to[1] - from[1];
+  const v = dr < 0 ? 'up' : dr > 0 ? 'down' : '';
+  const h = dc < 0 ? 'left' : dc > 0 ? 'right' : '';
+  return v && h ? v + ' and ' + h : (v || h);
+}
+function numWord(n) {
+  const w = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+  return n < w.length ? w[n] : String(n);
+}
+/* a white pawn walks up the board: one step forward, or two from its starting row (row 6, rank 2) */
+function pawnMoves(p) {
+  const out = [];
+  if (p[0] > 0) out.push([p[0] - 1, p[1]]);
+  if (p[0] === 6) out.push([4, p[1]]);
+  return out;
+}
+function pawnCaptures(p) {
+  const out = [];
+  if (p[0] > 0) { if (p[1] > 0) out.push([p[0] - 1, p[1] - 1]); if (p[1] < 7) out.push([p[0] - 1, p[1] + 1]); }
+  return out;
+}
+/* a rook slides in straight lines until something blocks it; it may land on (capture) the first piece it meets */
+function rookTargets(p, foes) {
+  const out = [];
+  for (const d of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+    let r = p[0] + d[0], c = p[1] + d[1];
+    while (inBoard([r, c])) {
+      const hit = foes.has(r + ',' + c);
+      out.push({ to: [r, c], capture: hit });
+      if (hit) break;
+      r += d[0]; c += d[1];
+    }
+  }
+  return out;
+}
+function isRookMove(a, b, foes) { return rookTargets(a, foes).some((t) => t.to[0] === b[0] && t.to[1] === b[1]); }
+function rookDir(a, b) {
+  if (a[1] === b[1]) return b[0] < a[0] ? 'up' : 'down';
+  if (a[0] === b[0]) return b[1] < a[1] ? 'left' : 'right';
+  return '';
+}
+function isPawnMove(a, b) { return pawnMoves(a).some((q) => q[0] === b[0] && q[1] === b[1]); }
+function pawnMin(a, b) {
+  if (a[1] !== b[1] || b[0] >= a[0]) return -1;
+  const d = a[0] - b[0];
+  return (a[0] === 6 && d >= 2) ? 1 + (d - 2) : d;
+}
+/* every piece in one place: sliding pieces stop at (and may capture) the first foe, the knight jumps, the king steps once */
+function slideTargets(p, foes, dirs) {
+  const out = [];
+  for (const d of dirs) {
+    let r = p[0] + d[0], c = p[1] + d[1];
+    while (inBoard([r, c])) {
+      const hit = foes.has(r + ',' + c);
+      out.push({ to: [r, c], capture: hit });
+      if (hit) break;
+      r += d[0]; c += d[1];
+    }
+  }
+  return out;
+}
+const DIAG = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
+const STRAIGHT = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+function knightTargets(p, foes) {
+  const out = [];
+  for (const d of [[-2, -1], [-2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2], [2, -1], [2, 1]]) {
+    const q = [p[0] + d[0], p[1] + d[1]];
+    if (inBoard(q)) out.push({ to: q, capture: foes.has(q.join(',')) });
+  }
+  return out;
+}
+function movesOf(kind, p, foes) {
+  if (kind === 'rook') return slideTargets(p, foes, STRAIGHT);
+  if (kind === 'bishop') return slideTargets(p, foes, DIAG);
+  if (kind === 'queen') return slideTargets(p, foes, STRAIGHT.concat(DIAG));
+  if (kind === 'knight') return knightTargets(p, foes);
+  if (kind === 'king') return neighbors(p).map((q) => ({ to: q, capture: foes.has(q.join(',')) }));
+  return [];
+}
+function isMoveOf(kind, a, b, foes) { return movesOf(kind, a, foes).some((t) => t.to[0] === b[0] && t.to[1] === b[1]); }
+/* what a slide is called: a direction for sliders, the landing square for the knight */
+function moveCat(kind, a, b) { return kind === 'knight' ? b.join(',') : direction(a, b); }
+/* squares the foe pieces attack; the king never blocks them, but other foes do. pieces: [{kind, at}] */
+function attackedSquares(pieces) {
+  const all = new Set(pieces.map((q) => q.at.join(',')));
+  const out = new Set();
+  pieces.forEach((q) => {
+    const others = new Set(all); others.delete(q.at.join(','));
+    movesOf(q.kind, q.at, others).forEach((t) => out.add(t.to.join(',')));
+  });
+  return out;
+}
+/* Play Time: the pawns march down one step, the most advanced first; a pawn with something in front of it waits */
+function marchPawns(foes, blocker) {
+  const list = [...foes].map((k) => k.split(',').map(Number)).sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+  for (const p of list) {
+    const q = [p[0] + 1, p[1]];
+    if (q[0] > 7) continue;
+    if (foes.has(q.join(',')) || (blocker && blocker[0] === q[0] && blocker[1] === q[1])) continue;
+    return { from: p.join(','), to: q.join(','), home: q[0] === 7 };
+  }
+  return null;
+}
+/* END PURE */
+/* CHESS PURE: a small rule book for Level 2. Pieces are {t: p n b r q k, c: w b}; white moves up. */
+const CH = (function () {
+const K8 = [[-2, -1], [-2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2], [2, -1], [2, 1]];
+const D8 = [[-1, -1], [-1, 1], [1, -1], [1, 1]], S4 = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+const inB = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
+const kk = (r, c) => r + ',' + c;
+const sq2 = (k) => k.split(',').map(Number);
+function cpos(spec) { /* spec: {'7,4':'wk', ...} -> {pcs:{key:{t,c}}, ep:null, cast:{}} */
+  const pcs = {}; Object.keys(spec.pcs || spec).forEach((k) => { if (k === 'pcs' || k === 'ep' || k === 'cast') return; const v = (spec.pcs || spec)[k]; pcs[k] = { c: v[0], t: v[1] }; });
+  return { pcs, ep: spec.ep || null, cast: spec.cast || {} };
+}
+function attackSquares(pcs, from) {
+  const [r, c] = sq2(from), p = pcs[from], out = [];
+  if (p.t === 'n') K8.forEach((d) => { if (inB(r + d[0], c + d[1])) out.push(kk(r + d[0], c + d[1])); });
+  else if (p.t === 'k') for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { if ((a || b) && inB(r + a, c + b)) out.push(kk(r + a, c + b)); }
+  else if (p.t === 'p') { const dr = p.c === 'w' ? -1 : 1; [-1, 1].forEach((dc) => { if (inB(r + dr, c + dc)) out.push(kk(r + dr, c + dc)); }); }
+  else {
+    const dirs = p.t === 'r' ? S4 : p.t === 'b' ? D8 : S4.concat(D8);
+    dirs.forEach((d) => { let a = r + d[0], b = c + d[1]; while (inB(a, b)) { out.push(kk(a, b)); if (pcs[kk(a, b)]) break; a += d[0]; b += d[1]; } });
+  }
+  return out;
+}
+function isAttacked(pcs, sq, by) { /* looks outwards from the square, so it is quick enough for a game */
+  const q = sq.split(','), r = +q[0], c = +q[1];
+  let i, d, p, a, b;
+  for (i = 0; i < 8; i++) { d = K8[i]; p = pcs[(r + d[0]) + ',' + (c + d[1])]; if (p && p.c === by && p.t === 'n') return true; }
+  for (a = -1; a <= 1; a++) for (b = -1; b <= 1; b++) { if (a || b) { p = pcs[(r + a) + ',' + (c + b)]; if (p && p.c === by && p.t === 'k') return true; } }
+  const pr = by === 'w' ? r + 1 : r - 1;
+  p = pcs[pr + ',' + (c - 1)]; if (p && p.c === by && p.t === 'p') return true;
+  p = pcs[pr + ',' + (c + 1)]; if (p && p.c === by && p.t === 'p') return true;
+  for (i = 0; i < 8; i++) {
+    d = i < 4 ? S4[i] : D8[i - 4];
+    a = r + d[0]; b = c + d[1];
+    while (a >= 0 && a < 8 && b >= 0 && b < 8) {
+      p = pcs[a + ',' + b];
+      if (p) { if (p.c === by && (p.t === 'q' || p.t === (i < 4 ? 'r' : 'b'))) return true; break; }
+      a += d[0]; b += d[1];
+    }
+  }
+  return false;
+}
+function kingOf(pcs, col) { return Object.keys(pcs).find((k) => pcs[k].t === 'k' && pcs[k].c === col) || null; }
+function pseudo(st, from) {
+  const pcs = st.pcs, p = pcs[from], [r, c] = sq2(from), out = [];
+  const opp = p.c === 'w' ? 'b' : 'w';
+  if (p.t === 'p') {
+    const dr = p.c === 'w' ? -1 : 1, start = p.c === 'w' ? 6 : 1, last = p.c === 'w' ? 0 : 7;
+    const one = kk(r + dr, c);
+    if (inB(r + dr, c) && !pcs[one]) {
+      out.push({ from, to: one, promo: r + dr === last });
+      const two = kk(r + 2 * dr, c);
+      if (r === start && !pcs[two]) out.push({ from, to: two, two: true });
+    }
+    [-1, 1].forEach((dc) => {
+      if (!inB(r + dr, c + dc)) return; const t = kk(r + dr, c + dc);
+      if (pcs[t] && pcs[t].c === opp) out.push({ from, to: t, cap: t, promo: r + dr === last });
+      else if (st.ep === t) out.push({ from, to: t, cap: kk(r, c + dc), ep: true });
+    });
+    return out;
+  }
+  attackSquares(pcs, from).forEach((t) => { if (!pcs[t]) out.push({ from, to: t }); else if (pcs[t].c === opp) out.push({ from, to: t, cap: t }); });
+  if (p.t === 'k' && p.c === 'w' && from === '7,4') {
+    if (st.cast && st.cast.wK && pcs['7,7'] && pcs['7,7'].t === 'r' && !pcs['7,5'] && !pcs['7,6']) out.push({ from, to: '7,6', castle: 'K' });
+    if (st.cast && st.cast.wQ && pcs['7,0'] && pcs['7,0'].t === 'r' && !pcs['7,1'] && !pcs['7,2'] && !pcs['7,3']) out.push({ from, to: '7,2', castle: 'Q' });
+  }
+  return out;
+}
+function applyMove(st, mv) {
+  const pcs = Object.assign({}, st.pcs), p = pcs[mv.from];
+  delete pcs[mv.from]; if (mv.cap) delete pcs[mv.cap];
+  pcs[mv.to] = mv.promo ? { t: 'q', c: p.c } : p;
+  if (mv.castle === 'K') { pcs['7,5'] = pcs['7,7']; delete pcs['7,7']; }
+  if (mv.castle === 'Q') { pcs['7,3'] = pcs['7,0']; delete pcs['7,0']; }
+  return { pcs, ep: null, cast: {} };
+}
+function legal(st, from) {
+  const p = st.pcs[from]; if (!p) return [];
+  const me = p.c, opp = me === 'w' ? 'b' : 'w';
+  return pseudo(st, from).filter((mv) => {
+    if (mv.castle) {
+      const row = '7'; const path = mv.castle === 'K' ? ['7,4', '7,5', '7,6'] : ['7,4', '7,3', '7,2'];
+      if (path.some((s) => isAttacked(st.pcs, s, opp))) return false;
+    }
+    const n = applyMove(st, mv), k = kingOf(n.pcs, me);
+    return !k || !isAttacked(n.pcs, k, opp);
+  });
+}
+function allLegal(st, col) { return Object.keys(st.pcs).filter((k) => st.pcs[k].c === col).flatMap((f) => legal(st, f)); }
+function inCheck(st, col) { const k = kingOf(st.pcs, col); return !!k && isAttacked(st.pcs, k, col === 'w' ? 'b' : 'w'); }
+function isMate(st, col) { return inCheck(st, col) && allLegal(st, col).length === 0; }
+function isStale(st, col) { return !inCheck(st, col) && allLegal(st, col).length === 0; }
+/* squares of the black pieces that give check to col */
+function checkers(st, col) { const k = kingOf(st.pcs, col), opp = col === 'w' ? 'b' : 'w'; if (!k) return []; return Object.keys(st.pcs).filter((f) => st.pcs[f].c === opp && attackSquares(st.pcs, f).includes(k)); }
+  return { cpos, attackSquares, isAttacked, kingOf, pseudo, applyMove, legal, allLegal, inCheck, isMate, isStale, checkers, sq2, kk };
+})();
+/* GAME ENGINE: a small, kind opponent for the real game (needs CH) */
+const GE = (function () {
+  const VAL = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
+  const START_BACK = ['r', 'n', 'b', 'q', 'k', 'b', 'n', 'r'];
+  function startPos() {
+    const spec = {};
+    START_BACK.forEach((t, c) => { spec['0,' + c] = 'b' + t; spec['7,' + c] = 'w' + t; spec['1,' + c] = 'bp'; spec['6,' + c] = 'wp'; });
+    return CH.cpos({ pcs: spec, ep: null, cast: { wK: true, wQ: true } });
+  }
+  /* one move, keeping en-passant and castling rights right for a whole game */
+  function apply(st, mv) {
+    const p = st.pcs[mv.from], n = CH.applyMove(st, mv), cast = Object.assign({}, st.cast);
+    if (mv.two) { const f = CH.sq2(mv.from), t = CH.sq2(mv.to); n.ep = CH.kk((f[0] + t[0]) / 2, f[1]); }
+    if (p.t === 'k' && p.c === 'w') { cast.wK = false; cast.wQ = false; }
+    if (mv.from === '7,7' || mv.to === '7,7') cast.wK = false;
+    if (mv.from === '7,0' || mv.to === '7,0') cast.wQ = false;
+    n.cast = cast;
+    return n;
+  }
+  function snap(st) { return { pcs: Object.assign({}, st.pcs), ep: st.ep, cast: Object.assign({}, st.cast) }; }
+  function material(st, col) { let s = 0; Object.keys(st.pcs).forEach((k) => { const p = st.pcs[k]; if (p.c === col) s += VAL[p.t]; }); return s; }
+  /* nobody can checkmate: kings only, or one small piece helping */
+  function deadDraw(st) {
+    const ks = Object.keys(st.pcs).filter((k) => st.pcs[k].t !== 'k');
+    if (!ks.length) return true;
+    return ks.length === 1 && (st.pcs[ks[0]].t === 'n' || st.pcs[ks[0]].t === 'b');
+  }
+  function evalFor(st, side) {
+    let s = 0;
+    Object.keys(st.pcs).forEach((k) => {
+      const p = st.pcs[k], q = k.split(','), r = +q[0], c = +q[1];
+      let v = VAL[p.t];
+      const cen = 3.5 - Math.max(Math.abs(r - 3.5), Math.abs(c - 3.5)) ; /* 0..3 */
+      if (p.t === 'n' || p.t === 'b') v += cen * 8;
+      else if (p.t === 'p') v += (p.c === 'w' ? 6 - r : r - 1) * 5 + cen * 2;
+      else if (p.t === 'q') v += cen * 2;
+      s += p.c === side ? v : -v;
+    });
+    return s;
+  }
+  const order = (st, mvs) => mvs.map((m) => [m, (m.cap ? 10 * VAL[(st.pcs[m.cap] || { t: 'p' }).t] - VAL[st.pcs[m.from].t] / 10 : 0) + (m.promo ? 800 : 0)]).sort((a, b) => b[1] - a[1]).map((x) => x[0]);
+  let deadline = 0;
+  function nega(st, side, depth, a, b) {
+    if (deadline && Date.now() > deadline) throw new Error('late');
+    const opp = side === 'w' ? 'b' : 'w';
+    if (depth === 0) return evalFor(st, side);
+    const mvs = CH.allLegal(st, side);
+    if (!mvs.length) return CH.inCheck(st, side) ? -100000 - depth : 0;
+    let best = -1e9;
+    const ms = order(st, mvs);
+    for (let i = 0; i < ms.length; i++) {
+      const sc = -nega(apply(st, ms[i]), opp, depth - 1, -b, -a);
+      if (sc > best) best = sc;
+      if (best > a) a = best;
+      if (a >= b) break;
+    }
+    return best;
+  }
+  /* level 1: wanders about, grabs a free piece now and then. 2: sees one move ahead, a little careless. 3: sees three moves ahead */
+  function pick(st, side, level, rnd) {
+    rnd = rnd || Math.random;
+    const mvs = CH.allLegal(st, side);
+    if (!mvs.length) return null;
+    const opp = side === 'w' ? 'b' : 'w';
+    if (level <= 1) {
+      const caps = mvs.filter((m) => m.cap);
+      if (caps.length && rnd() < 0.3) return caps[Math.floor(rnd() * caps.length)];
+      return mvs[Math.floor(rnd() * mvs.length)];
+    }
+    const noise = level === 2 ? 70 : 12;
+    const run = (depth) => {
+      let best = null, bs = -1e9;
+      order(st, mvs).forEach((m) => {
+        const sc = -nega(apply(st, m), opp, depth - 1, -1e9, 1e9) + (rnd() * 2 - 1) * noise;
+        if (sc > bs) { bs = sc; best = m; }
+      });
+      return best;
+    };
+    deadline = 0;
+    const quick = run(2);
+    if (level === 2) return quick;
+    /* the careful player looks three moves ahead, but never makes a child wait long */
+    deadline = Date.now() + 650;
+    try { return run(3); } catch (e) { return quick; } finally { deadline = 0; }
+  }
+  /* a helpful move for the child (White) */
+  function hint(st) { return pick(st, 'w', 3, () => 0.5); }
+  return { startPos, apply, snap, material, deadDraw, pick, hint, evalFor };
+})();
+/* END CHESS PURE */
+
+
+(function () {
+  'use strict';
+  const $ = (s) => document.querySelector(s);
+  const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  /* ---------- content ---------- */
+  const HOME = [7, 4];     /* e1, where the white king starts a real game */
+  const CENTRE = [4, 3];   /* d4, all eight steps are open */
+  const LEVELS = [
+    { king: [7, 3], carrot: [4, 3] },   /* d1 to d4: straight up */
+    { king: [7, 0], carrot: [4, 3] },   /* a1 to d4: across the corners */
+    { king: [7, 0], carrot: [3, 5] }    /* a1 to f5: a mix */
+  ];
+  const KING_SCENES = [
+    { kind: 'meet' }, { kind: 'explore' },
+    { kind: 'quest', lv: 0 }, { kind: 'quest', lv: 1 }, { kind: 'quest', lv: 2 },
+    { kind: 'finale' }
+  ];
+  const BOARD_SCENES = [
+    { kind: 'bintro' }, { kind: 'bcolor' }, { kind: 'brow' }, { kind: 'bcol' },
+    { kind: 'bname' }, { kind: 'bcorner' }, { kind: 'bfinale' }
+  ];
+  const PAWN_SCENES = [
+    { kind: 'pmeet' }, { kind: 'pstep' }, { kind: 'ptwo' }, { kind: 'pblock' }, { kind: 'pcapture' },
+    { kind: 'pquest', lv: 0 }, { kind: 'pquest', lv: 1 }, { kind: 'pfinale' }
+  ];
+  const PLEVELS = [
+    { pawn: [6, 3], carrot: [3, 3] },   /* d2 to d5: two steps, then one */
+    { pawn: [6, 5], carrot: [1, 5] }    /* f2 to f7: a long walk */
+  ];
+  const ROOK_SCENES = [
+    { kind: 'rmeet' }, { kind: 'rline' }, { kind: 'rfar' }, { kind: 'rblock' }, { kind: 'rcapture' },
+    { kind: 'rquest', lv: 0 }, { kind: 'rquest', lv: 1 }, { kind: 'rfinale' }
+  ];
+  const RLEVELS = [
+    { rook: [7, 0], carrot: [3, 7], foes: [] },                       /* a1 to h5: two straight moves */
+    { rook: [7, 1], carrot: [2, 6], foes: ['2,1', '5,6'] }            /* b1 to g6 with two pawns in the way */
+  ];
+  const PSTART = [6, 3], PMID = [4, 3];
+  let SCENES = BOARD_SCENES, lessonId = 'board';
+  /* every lesson from the outline, grouped into levels; the board, king, pawn and rook lessons are built so far */
+  const FOLDERS = [
+    {
+      name: 'Level 1', note: 'Meet the pieces',
+      lessons: [
+        { id: 'board', name: 'The Board', ready: true },
+        { id: 'king', name: 'The King', ready: true },
+        { id: 'pawn', name: 'The Pawn', ready: true },
+        { id: 'rook', name: 'The Rook', ready: true }, { id: 'bishop', name: 'The Bishop', ready: true },
+        { id: 'queen', name: 'The Queen', ready: true }, { id: 'knight', name: 'The Knight', ready: true },
+        { id: 'capture', name: 'Capturing', ready: true }, { id: 'check', name: 'Check and Checkmate', ready: true },
+        { id: 'mini', name: 'Mini-Games', ready: true },
+        { id: 'play', name: 'Play Time', ready: true }
+      ]
+    },
+    {
+      name: 'Level 2', note: 'Play real chess',
+      lessons: [
+        { id: 'setup', name: 'Setting Up', ready: true }, { id: 'pawn2', name: 'Pawn Tricks', ready: true },
+        { id: 'protect', name: 'Protect the King', ready: true }, { id: 'mate1', name: 'Checkmate in One', ready: true },
+        { id: 'safe', name: 'Safe or Guarded?', ready: true }, { id: 'special', name: 'Special Moves', ready: true },
+        { id: 'mini2', name: 'Mini-Games 2', ready: true }, { id: 'chase', name: 'Catch the King', ready: true }
+      ]
+    },
+    { name: 'Every Day', note: 'A new puzzle each day', lessons: [{ id: 'daily', name: 'Daily Puzzle', ready: true }] },
+    { name: 'Play a Real Game', note: 'Play the computer', game: true, lessons: [{ id: 'game1', name: 'Easy Game', ready: true }, { id: 'game2', name: 'Medium Game', ready: true }, { id: 'game3', name: 'Tricky Game', ready: true }] }
+  ];
+  /* lines are [who, text]; Foxy teaches, Maple cheers */
+  const TEXT = {
+    meet: [
+      ['foxy', "Hi! I'm Foxy."],
+      ['maple', "And I'm Maple!"],
+      ['foxy', 'This is the king. He moves one step at a time.'],
+      ['maple', 'Now press the Next button!']
+    ],
+    meetTap: [['maple', 'Hello, king! Now press the Next button!']],
+    explore: [
+      ['foxy', 'Tap a glowing square.'],
+      ['maple', 'The king will step there! Find all eight!']
+    ],
+    exploreFar: [['foxy', 'Tap a glowing square.']],
+    exploreDone: [
+      ['foxy', 'You found all eight steps!'],
+      ['maple', 'Press the Next button!']
+    ],
+    quest: [
+      [['foxy', 'Help the king get the carrot.'], ['maple', 'Tap a square next to him!']],
+      [['foxy', 'Now step across the corner!']],
+      [['foxy', 'A faraway carrot! One step at a time.']]
+    ],
+    cheers: ['Yay!', 'Nice step!', 'Great!', 'You got it!', 'Super!'],
+    oops: [['foxy', 'Oops! Just one little step.']],
+    here: [['foxy', 'Tap a square next to the king.']],
+    finale: [
+      ['foxy', 'Hooray! The king takes one step, any way.'],
+      ['maple', 'Press Lessons to learn more!']
+    ]
+  };
+  /* The Board lesson: only Foxy talks. A line is [who, text, phase]; the phase says what the board shows while she says it
+     (dark / light / row / col / sq / corner / h1 = glow those squares) and 'ask' marks the line that starts the game. */
+  const F = (t, p) => ['foxy', t, p];
+  const BD = {
+    bintro: { intro: [F("Hi! I'm Foxy."), F('This is the chessboard. It has sixty-four squares.'), F('Tap five squares!', 'ask')],
+              done: [F('Great job! Press the Next button!')] },
+    bcolor: { intro: [F('Some squares are dark.', 'dark'), F('Some are light.', 'light'), F('They take turns.')],
+              rounds: [{ shade: 1, ask: 'Tap a dark square.' }, { shade: 0, ask: 'Now tap a light square.' }, { shade: 1, ask: 'Now a dark one!' }] },
+    brow: { intro: [F('A row goes sideways, like this.', 'row'), F('Every row has a number.', 'row')],
+            rounds: [{ r: 5, ask: 'Tap any square in row three.' }, { r: 2, ask: 'Now tap row six.' }, { r: 7, ask: 'Now row one.' }],
+            wrong: 'Not that row. Look at the numbers on the side.' },
+    bcol: { intro: [F('A column goes up and down, like this.', 'col'), F('Every column has a letter.', 'col')],
+            rounds: [{ c: 2, ask: 'Tap any square in column C.' }, { c: 6, ask: 'Now column G.' }, { c: 0, ask: 'Now column A.' }],
+            wrong: 'Not that column. Look at the letters at the bottom.' },
+    bname: { intro: [F('Every square has a name.'), F('A letter, then a number.', 'sq'), F('This one is E4.', 'sq')],
+             rounds: [{ r: 5, c: 2, ask: 'Tap the square C3.' }, { r: 2, c: 5, ask: 'Now tap F6.' }, { r: 1, c: 1, ask: 'Now tap B7.' }],
+             wrong: 'Not quite. Find the letter, then the number.' },
+    bcorner: { intro: [F('The board has four corners.', 'corner'), F('Tap all four corners!', 'ask')],
+               wrong: 'Corners are the very ends of the board.',
+               done: [F('The bottom right corner is always light.', 'h1'), F('Great job! Press the Next button!', 'h1')] },
+    bfinale: { intro: [F('Hooray! You know the chessboard!'), F('Rows go sideways. Columns go up and down.'), F('Press Lessons to learn the king!')] }
+  };
+  /* The Pawn lesson: Foxy teaches, Maple cheers (Maple's lines are ones she already has recorded) */
+  TEXT.pmeet = [['foxy', 'This is the pawn.'], ['foxy', 'He walks forward.'], ['maple', 'Now press the Next button!']];
+  TEXT.pmeetTap = [['maple', 'Now press the Next button!']];
+  TEXT.pstep = [['foxy', 'The pawn takes one step forward.'], ['foxy', 'Tap a glowing square.']];
+  TEXT.pstepAgain = [['foxy', 'Tap a glowing square.']];
+  TEXT.pstepDone = [['foxy', 'Great! The pawn walks forward.'], ['maple', 'Press the Next button!']];
+  TEXT.ptwo = [['foxy', 'On his first move, a pawn can take two steps!'], ['foxy', 'Tap a glowing square.']];
+  TEXT.ptwoDone = [['foxy', 'One step or two steps. Just the first time!'], ['maple', 'Press the Next button!']];
+  TEXT.pblock = [['foxy', 'Look! Two pawns face to face.'], ['foxy', 'A pawn cannot move if something is in front.'], ['foxy', 'Tap a glowing square.']];
+  TEXT.pblockDone = [['foxy', 'Locked! They cannot move.'], ['maple', 'Press the Next button!']];
+  TEXT.pglow = [['foxy', 'Tap a glowing square.']];
+  TEXT.pcapture = [['foxy', 'A pawn captures across, one step forward.'], ['foxy', 'Tap a glowing square to capture!']];
+  TEXT.pcaptured = [['foxy', 'Captured!']];
+  TEXT.pcapLocked = [['foxy', 'He is locked. Capture across!']];
+  TEXT.pcapDone = [['foxy', 'Pawns move straight, but capture across!'], ['maple', 'Press the Next button!']];
+  /* The Rook lesson: Foxy and Maple talk together */
+  TEXT.rmeet = [['foxy', 'This is the rook.'], ['maple', 'He looks like a castle!'], ['foxy', 'The rook moves in straight lines.'], ['maple', 'Now press the Next button!']];
+  TEXT.rline = [['foxy', 'Rooks go up, down, left and right.'], ['maple', 'Straight lines only!'], ['foxy', 'Tap a glowing square.']];
+  TEXT.rlineDone = [['foxy', 'You found all four ways!'], ['maple', 'Press the Next button!']];
+  TEXT.roops = [['foxy', 'Oops! The rook goes straight.']];
+  TEXT.rjump = [['foxy', 'A rook cannot jump over pieces.']];
+  TEXT.rfar = [['foxy', 'A rook can go as far as he wants!'], ['maple', 'Whoosh!'], ['foxy', 'Tap a far corner.']];
+  TEXT.rfarDone = [['foxy', 'All the way in one move!'], ['maple', 'Great job! Press the Next button!']];
+  TEXT.rblock = [['foxy', 'A rook cannot jump over pieces.'], ['maple', 'Uh-oh! The pawn is in the way!'], ['foxy', 'Tap a glowing square.']];
+  TEXT.rblockDone = [['foxy', 'Blocked! The rook stops before the pawn.'], ['maple', 'Press the Next button!']];
+  TEXT.rcapture = [['foxy', 'A rook captures by landing on a piece.'], ['maple', "Let's capture them all!"], ['foxy', 'Tap a glowing square to capture!']];
+  TEXT.rcapDone = [['foxy', 'Rooks capture straight ahead!'], ['maple', 'Press the Next button!']];
+  TEXT.rquest = [[['foxy', 'Help the rook get the carrot.']], [['foxy', 'Careful! Pawns are in the way.']]];
+  TEXT.rfinale = [['foxy', 'Hooray! The rook goes straight!'], ['maple', 'Press Lessons to learn more!']];
+  TEXT.pquest = [[['foxy', 'Help the pawn get the carrot.']], [['foxy', 'A faraway carrot! Walk forward.']]];
+  TEXT.poops = [['foxy', 'Oops! Pawns only go forward.']];
+  TEXT.pwin = [['foxy', 'Yum! Thank you!'], ['maple', 'Great job! Press the Next button!']];
+  TEXT.pfinale = [['foxy', 'Hooray! The pawn walks forward.'], ['maple', 'Press Lessons to learn more!']];
+  const BOARD_CHEERS = ['Yes!', 'Great!', 'You got it!'];
+  const DONE_LINE = [F('Great job! Press the Next button!')];
+
+  /* what Foxy and Maple say to each other on the menu and the level page */
+  const CHAT = {
+    menuIntro: [['foxy', 'Hi friend! Welcome to Auriboom Chess!'], ['maple', 'Tap the Level button to start!']],
+    levelIntro: [['foxy', 'Pick a lesson!'], ['foxy', "Let's start with the board!"]],
+    fromFoxy: [
+      ["Hi! I'm Foxy!", "Hello! I'm Maple!"],
+      ['Are you ready to play chess?', "Yes! Let's learn together!"],
+      ['I love carrots!', 'And I love building dams!'],
+      ['Tap a level to start!', "Let's go, friend!"]
+    ],
+    fromMaple: [
+      ["Hello! I'm Maple!", "Hi Maple! I'm Foxy!"],
+      ['Chess is fun!', 'I know! The king is my favorite.'],
+      ['Foxy, are you hungry?', 'Yes! I want a carrot!'],
+      ["I'll cheer for you!", 'We both will!']
+    ]
+  };
+
+  /* ---------- art ---------- */
+  const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.5 7 1-5 5 1.2 7L12 17.6 5.8 21.5 7 14.5l-5-5 7-1z" fill="#FFC83D" stroke="#3B2416" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+  const SLOT = (on) => '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="slot' + (on ? ' on' : '') + '" d="M12 2l3 6.5 7 1-5 5 1.2 7L12 17.6 5.8 21.5 7 14.5l-5-5 7-1z" stroke-linejoin="round"/></svg>';
+  const CARROT = '<svg viewBox="0 0 40 44" aria-hidden="true"><path d="M20 12C15 6 10 6 9 8c1 4 6 6 11 5z" fill="#5FA84A" stroke="#3B2416" stroke-width="2" stroke-linejoin="round"/><path d="M20 12C20 5 24 2 27 3c1 4-2 8-7 9z" fill="#7BC25F" stroke="#3B2416" stroke-width="2" stroke-linejoin="round"/><path d="M12 15q8-5 16 0Q25 29 20 41 15 29 12 15z" fill="#F27D16" stroke="#3B2416" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 21h5M19 28h4" stroke="#B85A08" stroke-width="2" stroke-linecap="round"/></svg>';
+  const KING = '<img src="img/king_char.webp" alt="" draggable="false">';
+  const PAWN = '<svg viewBox="0 0 64 72" aria-hidden="true"><g fill="#FFFFFF" stroke="#3B2416" stroke-width="3" stroke-linejoin="round"><circle cx="32" cy="17" r="11"/><rect x="19" y="27" width="26" height="6" rx="3"/><path d="M22 33c-1 9-4 15-8 21h36c-4-6-7-12-8-21z"/><rect x="10" y="53" width="44" height="10" rx="5"/></g><path d="M23 48c1-5 2-9 3-13" fill="none" stroke="#DCD3C0" stroke-width="3" stroke-linecap="round"/><circle cx="27.5" cy="16" r="2.6" fill="#3B2416"/><circle cx="36.5" cy="16" r="2.6" fill="#3B2416"/><circle cx="23.5" cy="21" r="2.6" fill="#F6A38F" opacity=".85"/><circle cx="40.5" cy="21" r="2.6" fill="#F6A38F" opacity=".85"/><path d="M28.5 21.5q3.5 3.6 7 0" fill="none" stroke="#3B2416" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  const ROOK = '<svg viewBox="0 0 64 72" aria-hidden="true"><g fill="#FFFFFF" stroke="#3B2416" stroke-width="3" stroke-linejoin="round"><path d="M16 8h8v7h5V8h6v7h5V8h8v18H16z"/><rect x="20" y="26" width="24" height="6" rx="3"/><path d="M22 32c-1 9-3 15-7 21h34c-4-6-6-12-7-21z"/><rect x="10" y="53" width="44" height="10" rx="5"/></g><path d="M23 48c1-5 2-9 3-13" fill="none" stroke="#DCD3C0" stroke-width="3" stroke-linecap="round"/><circle cx="27" cy="18" r="2.4" fill="#3B2416"/><circle cx="37" cy="18" r="2.4" fill="#3B2416"/><circle cx="22.5" cy="22" r="2.3" fill="#F6A38F" opacity=".85"/><circle cx="41.5" cy="22" r="2.3" fill="#F6A38F" opacity=".85"/><path d="M28.5 22q3.5 3.2 7 0" fill="none" stroke="#3B2416" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  const BPAWN = '<svg viewBox="0 0 64 72" aria-hidden="true"><g fill="#5A5A66" stroke="#3B2416" stroke-width="3" stroke-linejoin="round"><circle cx="32" cy="17" r="11"/><rect x="19" y="27" width="26" height="6" rx="3"/><path d="M22 33c-1 9-4 15-8 21h36c-4-6-7-12-8-21z"/><rect x="10" y="53" width="44" height="10" rx="5"/></g><path d="M23 48c1-5 2-9 3-13" fill="none" stroke="#8A8A98" stroke-width="3" stroke-linecap="round"/><circle cx="27.5" cy="16" r="3" fill="#FFFFFF"/><circle cx="36.5" cy="16" r="3" fill="#FFFFFF"/><circle cx="28" cy="16.4" r="1.5" fill="#3B2416"/><circle cx="37" cy="16.4" r="1.5" fill="#3B2416"/><path d="M28.5 21.5q3.5 3.6 7 0" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  /* more pieces, drawn in the same style: white for the player, grey for the pieces to capture */
+  function mkPiece(shapes, ey, dark) {
+    const fill = dark ? '#5A5A66' : '#FFFFFF', sy = ey + 5.5;
+    const face = dark
+      ? '<circle cx="27.5" cy="' + ey + '" r="3" fill="#FFF"/><circle cx="36.5" cy="' + ey + '" r="3" fill="#FFF"/><circle cx="28" cy="' + (ey + 0.4) + '" r="1.5" fill="#3B2416"/><circle cx="37" cy="' + (ey + 0.4) + '" r="1.5" fill="#3B2416"/><path d="M28.5 ' + sy + 'q3.5 3.6 7 0" fill="none" stroke="#FFF" stroke-width="2.2" stroke-linecap="round"/>'
+      : '<circle cx="27.5" cy="' + ey + '" r="2.6" fill="#3B2416"/><circle cx="36.5" cy="' + ey + '" r="2.6" fill="#3B2416"/><circle cx="23.5" cy="' + (ey + 5) + '" r="2.6" fill="#F6A38F" opacity=".85"/><circle cx="40.5" cy="' + (ey + 5) + '" r="2.6" fill="#F6A38F" opacity=".85"/><path d="M28.5 ' + sy + 'q3.5 3.6 7 0" fill="none" stroke="#3B2416" stroke-width="2.2" stroke-linecap="round"/>';
+    return '<svg viewBox="0 0 64 72" aria-hidden="true"><g fill="' + fill + '" stroke="#3B2416" stroke-width="3" stroke-linejoin="round">' + shapes + '</g><path d="M23 48c1-5 2-9 3-13" fill="none" stroke="' + (dark ? '#8A8A98' : '#DCD3C0') + '" stroke-width="3" stroke-linecap="round"/>' + face + '</svg>';
+  }
+  const BASE = '<rect x="10" y="53" width="44" height="10" rx="5"/>';
+  const SHAPES = {
+    rook: '<path d="M16 8h8v7h5V8h6v7h5V8h8v18H16z"/><rect x="20" y="26" width="24" height="6" rx="3"/><path d="M22 32c-1 9-3 15-7 21h34c-4-6-6-12-7-21z"/>' + BASE,
+    bishop: '<circle cx="32" cy="6" r="4"/><ellipse cx="32" cy="21" rx="11" ry="13"/><rect x="20" y="32" width="24" height="6" rx="3"/><path d="M23 38c-1 7-4 12-9 16h36c-5-4-8-9-9-16z"/>' + BASE,
+    queen: '<path d="M14 12l8 22h20l8-22-10 8-8-12-8 12z"/><circle cx="14" cy="11" r="4"/><circle cx="32" cy="7" r="4"/><circle cx="50" cy="11" r="4"/><rect x="19" y="34" width="26" height="6" rx="3"/><path d="M23 40c-1 6-4 10-8 14h34c-4-4-7-8-8-14z"/>' + BASE
+  };
+  const BISHOP = mkPiece(SHAPES.bishop, 20, false), BBISHOP = mkPiece(SHAPES.bishop, 20, true);
+  const QUEEN = mkPiece(SHAPES.queen, 23, false), BQUEEN = mkPiece(SHAPES.queen, 23, true);
+  const BROOK = mkPiece(SHAPES.rook, 18, true);
+  function mkKnight(dark) {
+    const fill = dark ? '#5A5A66' : '#FFFFFF', ink = dark ? '#FFFFFF' : '#3B2416';
+    return '<svg viewBox="0 0 64 72" aria-hidden="true"><g fill="' + fill + '" stroke="#3B2416" stroke-width="3" stroke-linejoin="round">'
+      + '<path d="M17 54C17 41 23 34 29 28 24 29 20 31 16 35L11 28C15 18 21 10 30 7L32 2 37 8C48 10 54 20 54 33c0 8-2 14-2 21z"/>' + BASE + '</g>'
+      + '<path d="M38 11c-4 5-5 12-4 19M44 15c-3 4-4 10-3 16" fill="none" stroke="' + (dark ? '#8A8A98' : '#DCD3C0') + '" stroke-width="3" stroke-linecap="round"/>'
+      + (dark ? '<circle cx="26" cy="22" r="3.2" fill="#FFF"/><circle cx="26.5" cy="22.4" r="1.6" fill="#3B2416"/>' : '<circle cx="26" cy="22" r="2.8" fill="#3B2416"/><circle cx="21" cy="29" r="2.6" fill="#F6A38F" opacity=".85"/>')
+      + '<circle cx="23" cy="37" r="1.8" fill="' + ink + '"/><path d="M26 44q4 2 8 0" fill="none" stroke="' + ink + '" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  }
+  const KNIGHT = mkKnight(false), BKNIGHT = mkKnight(true);
+  /* the character pieces (cut out of the artwork sheet): white side and black side */
+  const pcImg = (k) => '<img class="pc pc-' + k + '" src="img/pc_' + k + '.webp" alt="">';
+  const WHITE_ART = {}, BLACK_ART = {};
+  ['king', 'queen', 'bishop', 'knight', 'rook', 'pawn'].forEach((n) => { WHITE_ART[n] = pcImg('w' + n); BLACK_ART[n] = pcImg('b' + n); });
+  const ARROW = '<svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="#3B2416" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  const POSE_FILES = {
+    foxy: { front: 'img/foxy_front.webp', threeq: 'img/foxy_threeq.webp', side: 'img/foxy_side.webp', backq: 'img/foxy_backq.webp', back: 'img/foxy_back.webp', lookR: 'img/foxy_threeq.webp' },
+    maple: { front: 'img/maple_front.webp', threeq: 'img/maple_threeq.webp', side: 'img/maple_side.webp', backq: 'img/maple_backq.webp', back: 'img/maple_back.webp' }
+  };
+  /* source heights, so every pose keeps the same scale and the feet stay on the ground */
+  const POSE_H = {
+    foxy: { front: 520, threeq: 488, side: 479, backq: 455, back: 500, lookR: 488 },
+    maple: { front: 520, threeq: 496, side: 513, backq: 512, back: 514 }
+  };
+  /* Foxy's three-quarter picture looks left; "lookR" is the same picture mirrored so she can look at Maple.
+     Maple's three-quarter picture looks right, so it is mirrored to look left, the same way as her turn. */
+  const FLIP = { foxy: { lookR: true }, maple: { threeq: true } };
+  const TWIRL = ['front', 'threeq', 'side', 'backq', 'back', 'backq', 'side', 'threeq', 'front'];
+
+  Object.keys(POSE_FILES).forEach((who) => Object.keys(POSE_FILES[who]).forEach((p) => { new Image().src = POSE_FILES[who][p]; }));
+
+  const chars = {
+    foxy: { box: $('#foxyChar'), pose: $('#foxyPose'), img: $('#foxyImg') },
+    maple: { box: $('#mapleChar'), pose: $('#maplePose'), img: $('#mapleImg') }
+  };
+  function applyPose(who, name, img) {
+    img.src = POSE_FILES[who][name];
+    const rigBox = img.parentNode.classList.contains('rig') ? img.parentNode : null;
+    if (rigBox) { rigBox.style.height = (POSE_H[who][name] / 520 * 100) + '%'; img.style.height = '100%'; rigBox.dataset.pose = name; }
+    else img.style.height = (POSE_H[who][name] / 520 * 100) + '%';
+    img.style.transform = (FLIP[who] && FLIP[who][name]) ? 'scaleX(-1)' : '';
+  }
+  function setPose(who, name) { applyPose(who, name, chars[who].img); }
+  /* ---------- Foxy and Maple come alive: blinking eyes and a mouth that follows the voice ----------
+     The pictures are flat, so a little drawing sits on top of the front pose: lids that cover the eyes, and a mouth
+     that replaces the painted grin. How wide it opens comes from audio/mouth.json (the loudness of each recording,
+     25 times a second); a line with no recording gets a made-up flap. */
+  const RIG = {
+    foxy: {
+      w: 350, h: 520, fur: '#FB810F', ink: '#2A0A02',
+      eyes: [{ cx: 148, cy: 184, rx: 39, ry: 38 }, { cx: 260, cy: 184, rx: 39, ry: 38 }],
+      patch: 'M162 232 L250 232 L250 293 L162 293 Z', patchFill: '#FBE9D6',
+      mouth: (d) => 'M168 238 Q205 250 242 238 C240 ' + (238 + d * 0.8) + ' 226 ' + (241 + d) + ' 205 ' + (241 + d) + ' C184 ' + (241 + d) + ' 170 ' + (238 + d * 0.8) + ' 168 238Z',
+      closed: 'M170 240 Q205 262 240 240', maxd: 50, inside: '#3A0A06', tongue: '#FA8685', tx: 205, ty: (d) => 238 + d * 0.86, trx: (d) => 15 + d * 0.12, try_: (d) => Math.max(1, d * 0.3)
+    },
+    maple: {
+      w: 450, h: 520, fur: '#BB632A', ink: '#2B1308',
+      eyes: [{ cx: 200, cy: 131, rx: 34, ry: 36 }, { cx: 338, cy: 131, rx: 34, ry: 36 }],
+      patch: 'M207 188 L336 188 L336 254 L207 254 Z', patchFill: '#F6B869',
+      mouth: (d) => 'M214 194 Q270 214 326 194 C322 ' + (194 + d * 0.85) + ' 300 ' + (207 + d) + ' 270 ' + (207 + d) + ' C240 ' + (207 + d) + ' 218 ' + (194 + d * 0.85) + ' 214 194Z',
+      closed: 'M218 196 Q270 228 322 196', maxd: 44, inside: '#430B03', tongue: '#E87666', tx: 270, ty: (d) => 199 + d * 0.9, trx: (d) => 22 + d * 0.1, try_: (d) => Math.max(1, d * 0.3), teeth: true
+    }
+  };
+  let rigN = 0;
+  const rigs = [];
+  function rigify(img, who) {
+    const R = RIG[who];
+    if (!R || img.parentNode.classList.contains('rig')) return;
+    const id = 'rg' + (rigN++);
+    const box = document.createElement('span');
+    box.className = 'rig';
+    img.parentNode.insertBefore(box, img);
+    box.appendChild(img);
+    box.dataset.pose = 'front';
+    const eyes = R.eyes.map((e, i) =>
+      '<clipPath id="' + id + 'c' + i + '"><rect x="' + (e.cx - e.rx - 12) + '" y="' + (e.cy - e.ry - 12) + '" width="' + (e.rx * 2 + 24) + '" height="0"/></clipPath>'
+      + '<radialGradient id="' + id + 'g' + i + '"><stop offset=".8" stop-color="' + R.fur + '"/><stop offset="1" stop-color="' + R.fur + '" stop-opacity="0"/></radialGradient>'
+      + '<g class="lid" data-i="' + i + '" visibility="hidden"><ellipse cx="' + e.cx + '" cy="' + e.cy + '" rx="' + (e.rx + 10) + '" ry="' + (e.ry + 10) + '" fill="url(#' + id + 'g' + i + ')" clip-path="url(#' + id + 'c' + i + ')"/>'
+      + '<path class="lidline" fill="none" stroke="' + R.ink + '" stroke-width="5" stroke-linecap="round"/></g>').join('');
+    const teeth = R.teeth
+      ? '<g class="teeth"><rect x="249" y="196" width="44" height="30" rx="5" fill="#F4F4F4" stroke="#3A1A12" stroke-width="2"/><path d="M271 198V224" stroke="#9A8F88" stroke-width="2"/></g>' : '';
+    box.insertAdjacentHTML('beforeend',
+      '<svg class="rigsvg" viewBox="0 0 ' + R.w + ' ' + R.h + '" aria-hidden="true">' + eyes
+      + '<g class="mouthg" visibility="hidden"><path d="' + R.patch + '" fill="' + R.patchFill + '"/>'
+      + '<clipPath id="' + id + 'm"><path class="mclip"/></clipPath>'
+      + '<path class="mfill" fill="' + R.inside + '"/>'
+      + '<g clip-path="url(#' + id + 'm)"><ellipse class="tongue" fill="' + R.tongue + '"/>' + teeth + '</g>'
+      + '<path class="mline" fill="none" stroke="' + R.ink + '" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>'
+      + '<path class="closedm" d="' + R.closed + '" fill="none" stroke="' + R.ink + '" stroke-width="4.5" stroke-linecap="round"/></g></svg>');
+    const q = (s) => box.querySelector(s);
+    const rig = {
+      who, img, box, R, id, on: false, lastD: -1, lastB: -1, nextBlink: 1200 + Math.random() * 2500, blinkAt: -1,
+      mouthg: q('.mouthg'), mclip: q('.mclip'), mfill: q('.mfill'), mline: q('.mline'), tongue: q('.tongue'), closedm: q('.closedm'),
+      teeth: q('.teeth'), lids: [...box.querySelectorAll('.lid')], clips: R.eyes.map((e, i) => box.querySelector('#' + id + 'c' + i + ' rect'))
+    };
+    rigs.push(rig);
+  }
+  function rigMouth(rig, level) {
+    const R = rig.R, d = Math.round(level * R.maxd * 2) / 2;
+    if (d === rig.lastD) return;
+    rig.lastD = d;
+    if (level < 0.1) { rig.mouthg.querySelectorAll('.mfill,.mline,.tongue,.teeth').forEach((e) => { e.style.display = 'none'; }); rig.closedm.style.display = ''; return; }
+    rig.closedm.style.display = 'none';
+    const p = R.mouth(d);
+    rig.mclip.setAttribute('d', p); rig.mfill.setAttribute('d', p); rig.mline.setAttribute('d', p);
+    rig.tongue.setAttribute('cx', R.tx); rig.tongue.setAttribute('cy', R.ty(d)); rig.tongue.setAttribute('rx', R.trx(d)); rig.tongue.setAttribute('ry', R.try_(d));
+    rig.mouthg.querySelectorAll('.mfill,.mline,.tongue').forEach((e) => { e.style.display = ''; });
+    if (rig.teeth) rig.teeth.style.display = '';
+  }
+  function rigBlink(rig, a) {
+    if (a === rig.lastB) return;
+    rig.lastB = a;
+    rig.lids.forEach((g, i) => {
+      const e = rig.R.eyes[i];
+      g.setAttribute('visibility', a ? 'visible' : 'hidden');
+      if (!a) return;
+      const yl = e.cy - e.ry + a * e.ry * 1.15, floor = e.cy + e.ry - 0.5, bottom = Math.min(floor, yl + Math.pow(a, 3) * (floor - yl));
+      rig.clips[i].setAttribute('height', Math.max(0, bottom - (e.cy - e.ry - 12)));
+      g.querySelector('.lidline').setAttribute('d', 'M' + (e.cx - e.rx * 0.78) + ' ' + yl + ' Q' + e.cx + ' ' + (yl + e.ry * 0.5 * a) + ' ' + (e.cx + e.rx * 0.78) + ' ' + yl);
+    });
+  }
+  /* how open the mouth is right now (0 to 1) for whoever is talking */
+  function mouthLevel(ts) {
+    if (curAudio && curEnv) {
+      const f = curAudio.currentTime * 25, i = Math.floor(f), t = f - i;
+      const at = (k) => (k < 0 || k >= curEnv.length ? 0 : curEnv.charCodeAt(k) - 48) / 9;
+      return at(i) * (1 - t) + at(i + 1) * t;
+    }
+    const s = ts / 1000;
+    return 0.25 + 0.65 * Math.abs(Math.sin(s * 8.5 + Math.sin(s * 2.3) * 2));
+  }
+  function rigTick(ts) {
+    const lvl = mouthLevel(ts);
+    rigs.forEach((rig) => {
+      const front = rig.box.dataset.pose === 'front' && rig.box.offsetParent !== null;
+      if (!front) { if (rig.on) { rig.on = false; rig.lids.forEach((g) => g.setAttribute('visibility', 'hidden')); rig.mouthg.setAttribute('visibility', 'hidden'); rig.lastB = -1; rig.lastD = -1; } return; }
+      if (!rig.on) { rig.on = true; rig.mouthg.setAttribute('visibility', 'visible'); rig.lastD = -1; }
+      rigMouth(rig, rig.img.closest('.talking') ? lvl : 0);
+      let a = 0;
+      if (!reduce) {
+        if (rig.blinkAt < 0 && ts > rig.nextBlink) rig.blinkAt = ts;
+        if (rig.blinkAt >= 0) {
+          const t = ts - rig.blinkAt;
+          a = t < 70 ? 0.5 : t < 170 ? 1 : t < 240 ? 0.5 : 0;
+          if (t >= 240) { rig.blinkAt = -1; rig.nextBlink = ts + 2200 + Math.random() * 3800; if (Math.random() < 0.18) rig.nextBlink = ts + 260; }
+        }
+      }
+      rigBlink(rig, a);
+    });
+    requestAnimationFrame(rigTick);
+  }
+  requestAnimationFrame(rigTick);
+  rigify(chars.foxy.img, 'foxy'); rigify(chars.maple.img, 'maple');
+  function kickEl(el, cls, ms) {
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+    setTimeout(() => el.classList.remove(cls), ms);
+  }
+  function kick(who, cls, ms) { kickEl(chars[who].pose, cls, ms); }
+  function twirl(who) {
+    if (reduce) return;
+    kick(who, 'hop', 1700);
+    TWIRL.forEach((name, i) => after(i * 130, () => setPose(who, name)));
+  }
+
+  /* ---------- state ---------- */
+  let idx = 0, token = 0, timers = [], currentFolder = 0;
+  let king = HOME.slice(), carrot = null, stars = new Set(), trail = [], steps = 0, cheerCount = 0;
+  let locked = false, hintsOn = false, done = false;
+  /* what the child has done is kept on this device (localStorage), so it is still there next time */
+  const Store = (function () {
+    const KEY = 'auriboom.progress.v1';
+    const d = { done: {}, carrots: 0, scenes: {}, stickers: {}, daily: {}, streak: { last: '', n: 0 } };
+    try {
+      const raw = localStorage.getItem(KEY);
+      const p = raw && JSON.parse(raw);
+      if (p && typeof p === 'object') ['done', 'scenes', 'stickers', 'daily'].forEach((k) => { if (p[k] && typeof p[k] === 'object') Object.assign(d[k], p[k]); }), d.carrots = Math.max(0, +p.carrots || 0); if (p.streak && typeof p.streak === 'object') d.streak = { last: String(p.streak.last || ''), n: Math.max(0, +p.streak.n || 0) };
+    } catch (e) { /* no saved progress, start fresh */ }
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { /* private window: progress lasts this visit only */ } }
+    function reset() { d.done = {}; d.carrots = 0; d.scenes = {}; d.stickers = {}; d.daily = {}; d.streak = { last: '', n: 0 }; Object.keys(finishedL).forEach((k) => { delete finishedL[k]; }); save(); }
+    return { d, save, reset };
+  })();
+  const finishedL = new Proxy(Store.d.done, { set(t, k, v) { const was = t[k]; t[k] = v; if (v && !was) { Store.save(); onLessonDone(k); } return true; }, deleteProperty(t, k) { delete t[k]; return true; } });
+  let foes = new Set(), capt = new Set(), dirs = new Set(), foeKind = {}, gAtt = null, gDanger = false, gCapN = 0, idleN = 0, idleT = null;
+  let phase = 'say', tapOK = false, round = 0, wrongs = 0, hook = null;
+  let currentLines = [], lineToken = 0;
+
+  function after(ms, fn) {
+    const t = token;
+    timers.push(setTimeout(() => { if (t === token) fn(); }, ms));
+  }
+
+  /* ---------- sound ---------- */
+  let soundOn = true, gestured = false, actx = null, speakId = 0, talkTimer = null, talkEl = null;
+  const synth = ('speechSynthesis' in window) ? window.speechSynthesis : null;
+
+  /* Voices: the browser's own voices differ a lot between devices. Rank them so the neural / "natural" ones win,
+     drop the novelty and robotic ones, give Foxy and Maple different voices, and let a grown-up change them. */
+  const VKEY = 'auriboom-voices';
+  let chosen = { foxy: null, maple: null };
+  try {
+    const saved = JSON.parse(localStorage.getItem(VKEY) || 'null');
+    if (saved) chosen = { foxy: saved.foxy || null, maple: saved.maple || null };
+  } catch (e) { /* ignore */ }
+  let ranked = [];
+  function voiceScore(v) {
+    const n = v.name || '';
+    if (!/^en/i.test(v.lang || '')) return -1;
+    let s = 0;
+    if (/en[-_]US/i.test(v.lang)) s += 3; else if (/en[-_](GB|AU|CA|IE)/i.test(v.lang)) s += 1;
+    if (/natural|neural|online|premium|enhanced/i.test(n)) s += 10;
+    if (/google/i.test(n)) s += 5;
+    if (/samantha|ava|allison|susan|zoe|serena|karen|moira|tessa|jenny|aria|sonia|libby|emma|nova|joelle|evan|nathan|noelle/i.test(n)) s += 6;
+    if (/espeak|fred|albert|zarvox|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|junior|organ|ralph|trinoids|whisper|wobble|superstar|grandma|grandpa|rocko|shelley|flo |eddy|reed|sandy/i.test(n)) s -= 20;
+    return s;
+  }
+  function byName(n) { return n ? (ranked.find((v) => v.name === n) || null) : null; }
+  function voiceFor(who) {
+    const mine = byName(chosen[who]);
+    if (mine) return mine;
+    if (!ranked.length) return null;
+    if (who === 'foxy') return ranked[0];
+    const fox = byName(chosen.foxy) || ranked[0];
+    return ranked.find((v) => v.name !== fox.name) || ranked[0];
+  }
+  function fillVoiceSelects() {
+    [['foxy', '#voiceFoxy'], ['maple', '#voiceMaple']].forEach((pair) => {
+      if (!$(pair[1])) return;
+      const sel = $(pair[1]);
+      if (!sel) return;
+      const cur = voiceFor(pair[0]);
+      sel.innerHTML = '';
+      if (!ranked.length) {
+        const o = document.createElement('option');
+        o.textContent = 'No voices on this device';
+        sel.appendChild(o); sel.disabled = true;
+        return;
+      }
+      sel.disabled = false;
+      ranked.slice(0, 40).forEach((v) => {
+        const o = document.createElement('option');
+        o.value = v.name;
+        o.textContent = v.name + ' (' + v.lang + ')';
+        if (cur && cur.name === v.name) o.selected = true;
+        sel.appendChild(o);
+      });
+    });
+  }
+  function loadVoices() {
+    if (!synth) { fillVoiceSelects(); return; }
+    try {
+      ranked = synth.getVoices().map((v) => ({ v: v, s: voiceScore(v) })).filter((x) => x.s >= 0)
+        .sort((a, b) => b.s - a.s).map((x) => x.v);
+    } catch (e) { ranked = []; }
+    fillVoiceSelects();
+  }
+  loadVoices();
+  if (synth) { try { synth.onvoiceschanged = loadVoices; } catch (e) { /* ignore */ } }
+  function ensureAudio() {
+    gestured = true;
+    try {
+      if (!actx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) actx = new AC(); }
+      if (actx && actx.state === 'suspended') actx.resume();
+    } catch (e) { /* ignore */ }
+  }
+  function tone(freq, dur, delay, type, vol) {
+    if (!soundOn || !actx) return;
+    try {
+      const t = actx.currentTime + (delay || 0);
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol || 0.05, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(t); o.stop(t + dur + 0.05);
+    } catch (e) { /* ignore */ }
+  }
+  const sfx = {
+    step() { tone(520, 0.12, 0, 'triangle', 0.06); },
+    star() { tone(784, 0.14, 0, 'triangle', 0.06); tone(1175, 0.18, 0.07, 'triangle', 0.05); },
+    wrong() { tone(170, 0.22, 0, 'sawtooth', 0.05); tone(130, 0.3, 0.2, 'sawtooth', 0.05); },
+    oops() { tone(262, 0.2, 0, 'sine', 0.05); tone(220, 0.26, 0.12, 'sine', 0.045); },
+    win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, i * 0.12, 'triangle', 0.06)); }
+  };
+  function setTalking(on) { if (talkEl) talkEl.classList.toggle('talking', on); }
+  /* Recorded voices: if audio/manifest.json lists a file for a line, that recording plays instead of the
+     browser voice. The key for a line is the character plus the words with punctuation turned into dashes,
+     e.g. "Hi! I'm Foxy." by Foxy is foxy-hi-i-m-foxy. A line with no recording still uses the browser voice. */
+  let audioMap = {}, curAudio = null, curEnv = null, envMap = {};
+  function lineId(who, text) {
+    return who + '-' + String(text).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  }
+  /* a manifest entry is either a file name or { file, text, who } */
+  function fileOf(v) { return typeof v === 'string' ? v : ((v && v.file) || null); }
+  function renderRecorded() {
+    const list = $('#recList');
+    if (!list) return;
+    const items = Object.keys(audioMap).map((k) => ({ k: k, v: audioMap[k] })).filter((x) => x.v && typeof x.v === 'object' && x.v.file);
+    $('#recorded').hidden = !items.length;
+    list.innerHTML = '';
+    items.forEach((x) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'rec';
+      const name = x.v.who === 'maple' ? 'Maple' : 'Foxy';
+      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg><span><b></b><i></i></span>';
+      b.querySelector('b').textContent = name;
+      b.querySelector('i').textContent = x.v.text || x.k;
+      b.addEventListener('click', () => {
+        ensureAudio();
+        menuDuo.stop();
+        stopSpeech();
+        try {
+          const a = new Audio(x.v.file);
+          curAudio = a;
+          a.onended = () => { if (curAudio === a) curAudio = null; };
+          const p = a.play();
+          if (p && p.catch) p.catch(() => { /* ignore */ });
+        } catch (e) { /* ignore */ }
+      });
+      list.appendChild(b);
+    });
+  }
+  try {
+    fetch('audio/manifest.json')
+      .then((r) => (r.ok ? r.json() : {}))
+      .then((m) => { if (m && typeof m === 'object') { audioMap = m; renderRecorded(); } })
+      .catch(() => { /* no recordings published yet */ });
+    fetch('audio/mouth.json').then((r) => (r.ok ? r.json() : {})).then((m) => { if (m && typeof m === 'object') envMap = m; }).catch(() => { /* the mouth just makes up its flap */ });
+  } catch (e) { /* ignore */ }
+  function stopSpeech() {
+    speakId++;
+    clearTimeout(talkTimer);
+    setTalking(false);
+    try {
+      if (curAudio) { curAudio.onended = null; curAudio.onerror = null; curAudio.pause(); curAudio = null; }
+    } catch (e) { /* ignore */ }
+    curEnv = null;
+    try { if (synth) synth.cancel(); } catch (e) { /* ignore */ }
+  }
+  /* ---------- songs ---------- */
+  const SONGS = [{ id: 'king', title: 'King song', file: 'audio/king-song.mp3' }, { id: 'pawn', title: 'Pawn song', file: 'audio/pawn-song.mp3' }];
+  let songAudio = null, songId = null, danceTimer = null;
+  function paintSongs() {
+    document.querySelectorAll('[data-song]').forEach((b) => {
+      const on = b.dataset.song === songId;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.querySelector('span').textContent = on ? 'Stop the song' : SONGS.find((x) => x.id === b.dataset.song).title;
+    });
+  }
+  function stopSong() {
+    if (songAudio) { songAudio.onended = null; songAudio.onerror = null; try { songAudio.pause(); } catch (e) { /* ignore */ } songAudio = null; }
+    songId = null;
+    clearInterval(danceTimer); danceTimer = null;
+    paintSongs();
+  }
+  function dance() {
+    const host = !$('#menu').hidden ? '#menuDuo' : (!$('#levelPage').hidden ? '#levelDuo' : null);
+    if (host) document.querySelectorAll(host + ' .pose').forEach((el) => kickEl(el, 'cheer', 650));
+    else { kick('foxy', 'cheer', 650); kick('maple', 'cheer', 650); }
+  }
+  function playSong(id) {
+    ensureAudio();
+    if (songId === id) { stopSong(); return; }
+    stopSong();
+    lineToken++; stopSpeech(); menuDuo.stop(); levelDuo.stop();
+    soundOn = true; paintMute();
+    const song = SONGS.find((x) => x.id === id);
+    songAudio = new Audio(song.file);
+    songId = id;
+    songAudio.onended = stopSong;
+    songAudio.onerror = stopSong;
+    const pr = songAudio.play();
+    if (pr && pr.catch) pr.catch(stopSong);
+    dance(); danceTimer = setInterval(dance, 900);
+    paintSongs();
+  }
+  function renderSongs() {
+    const box = $('#songList');
+    if (!box) return;
+    box.innerHTML = '';
+    SONGS.forEach((x) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn small songbtn'; b.dataset.song = x.id; b.setAttribute('aria-pressed', 'false');
+      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="16.5" cy="16" r="2.5" fill="currentColor"/></svg>' + '<span>' + x.title + '</span>';
+      b.addEventListener('click', () => playSong(x.id));
+      box.appendChild(b);
+    });
+  }
+  /* Speak one line in Foxy's or Maple's voice, animate whoever is talking, then call done.
+     Without sound (muted, or before the first tap) the line still takes about as long to "say". */
+  function speak(text, delay, who, target, done) {
+    stopSong();
+    stopSpeech();
+    const id = speakId;
+    talkEl = target || chars.foxy.box;
+    let ended = false;
+    const finish = () => {
+      if (id !== speakId || ended) return;
+      ended = true;
+      clearTimeout(talkTimer);
+      setTalking(false);
+      if (done) done();
+    };
+    const canVoice = soundOn && gestured && !!synth;
+    const file = fileOf(audioMap[lineId(who, text)]);
+    const canFile = !!file && soundOn && gestured;
+    let fellBack = false;
+    /* the browser voice, or just the reading time when sound is off */
+    const fallback = () => {
+      if (fellBack || id !== speakId || ended) return;
+      fellBack = true;
+      try { if (curAudio) { curAudio.onended = null; curAudio.onerror = null; curAudio.pause(); } } catch (e) { /* ignore */ }
+      curAudio = null; curEnv = null;
+      clearTimeout(talkTimer);
+      talkTimer = setTimeout(finish, canVoice ? text.length * 85 + 2700 : text.length * 65 + 800);
+      if (!canVoice) return;
+      try {
+        const u = new SpeechSynthesisUtterance(text);
+        /* a natural voice sounds best left alone: only bend the pitch when both characters end up with the same voice */
+        const vf = voiceFor('foxy'), vm = voiceFor('maple'), sameVoice = !!vf && !!vm && vf.name === vm.name;
+        const v = who === 'maple' ? vm : vf;
+        u.rate = 0.85;
+        u.pitch = who === 'maple' ? (sameVoice ? 0.85 : 0.95) : (sameVoice ? 1.12 : 1.02);
+        u.volume = 1; u.lang = (v && v.lang) || 'en-US';
+        if (v) u.voice = v;
+        u.onend = finish;
+        /* if the browser has no working voice, keep the line on screen for a normal reading time instead of rushing on */
+        u.onerror = () => {
+          if (id !== speakId || ended) return;
+          clearTimeout(talkTimer);
+          talkTimer = setTimeout(finish, text.length * 65 + 800);
+        };
+        synth.speak(u);
+      } catch (e) { /* ignore */ }
+    };
+    const go = () => {
+      if (id !== speakId) return;
+      if (soundOn) setTalking(true);
+      if (!canFile) { fallback(); return; }
+      /* play the recording; if it will not load or play, quietly use the browser voice instead */
+      talkTimer = setTimeout(finish, 30000);
+      try {
+        const a = new Audio(file);
+        curAudio = a;
+        curEnv = envMap[file.split('/').pop()] || null;
+        a.onloadedmetadata = () => {
+          if (id === speakId && !ended && isFinite(a.duration)) {
+            clearTimeout(talkTimer);
+            talkTimer = setTimeout(finish, a.duration * 1000 + 1500);
+          }
+        };
+        a.onended = finish;
+        a.onerror = fallback;
+        const p = a.play();
+        if (p && p.catch) p.catch(fallback);
+      } catch (e) { fallback(); }
+    };
+    setTimeout(go, delay || 60);
+  }
+
+  /* ---------- the lesson's speech bubble ---------- */
+  function showBubble(who, text) {
+    const b = $('#bubble');
+    $('#bubText').textContent = text;
+    $('#who').textContent = who === 'maple' ? 'Maple' : 'Foxy';
+    b.className = 'bubble ' + (who === 'maple' ? 'maple-says' : 'foxy-says');
+    void b.offsetWidth;
+    b.classList.add('swap');
+  }
+  function playLines(lines, delay, onLine) {
+    currentLines = lines;
+    hook = onLine || null;
+    const lt = ++lineToken;
+    const run = (i, d) => {
+      if (lt !== lineToken || i >= lines.length) return;
+      const who = lines[i][0], text = lines[i][1];
+      showBubble(who, text);
+      if (onLine) onLine(i, lines[i]);
+      speak(text, d, who, chars[who].box, () => run(i + 1, 250));
+    };
+    run(0, delay);
+  }
+
+  /* ---------- Foxy and Maple chatting on the menu and the level page ---------- */
+  function makeDuo(host) {
+    host.setAttribute('aria-live', 'polite');
+    host.innerHTML = ['foxy', 'maple'].map((w) =>
+      '<div class="dcell" data-who="' + w + '"><div class="dbub"><b>' + (w === 'foxy' ? 'Foxy' : 'Maple') + '</b><span></span></div>'
+      + '<button type="button" class="dchar" aria-label="' + (w === 'foxy' ? 'Foxy the fox, tap to hear her talk' : 'Maple the beaver, tap to hear her talk') + '">'
+      + '<span class="pose"><img alt=""></span></button></div>').join('');
+    const cell = { foxy: host.querySelector('[data-who="foxy"]'), maple: host.querySelector('[data-who="maple"]') };
+    ['foxy', 'maple'].forEach((w) => rigify(cell[w].querySelector('img'), w));
+    const el = (w, sel) => cell[w].querySelector(sel);
+    const used = { foxy: 0, maple: 0 };
+    let dt = 0;
+    const d = {
+      setPose(who, name) { applyPose(who, name, el(who, 'img')); },
+      reset() {
+        ['foxy', 'maple'].forEach((w) => { d.setPose(w, 'front'); el(w, '.dbub').classList.remove('on'); });
+      },
+      stop() { dt++; d.reset(); },
+      chat(lines, delay) {
+        const t = ++dt;
+        const run = (i, dl) => {
+          if (t !== dt) return;
+          if (i >= lines.length) {
+            setTimeout(() => { if (t === dt) { d.setPose('foxy', 'front'); d.setPose('maple', 'front'); } }, 2500);
+            return;
+          }
+          const who = lines[i][0], text = lines[i][1], other = who === 'foxy' ? 'maple' : 'foxy';
+          el(who, '.dbub span').textContent = text;
+          el(who, '.dbub').classList.add('on');
+          el(other, '.dbub').classList.remove('on');
+          d.setPose(who, 'front');
+          d.setPose(other, other === 'foxy' ? 'lookR' : 'threeq');
+          speak(text, dl, who, el(who, '.dchar'), () => run(i + 1, 250));
+        };
+        run(0, delay || 60);
+      },
+      poke(who) {
+        const other = who === 'foxy' ? 'maple' : 'foxy';
+        const pool = who === 'foxy' ? CHAT.fromFoxy : CHAT.fromMaple;
+        const pair = pool[used[who]++ % pool.length];
+        kickEl(el(who, '.pose'), 'cheer', 650);
+        d.chat([[who, pair[0]], [other, pair[1]]], 60);
+      }
+    };
+    ['foxy', 'maple'].forEach((w) => el(w, '.dchar').addEventListener('click', () => { ensureAudio(); d.poke(w); }));
+    d.reset();
+    return d;
+  }
+  const menuDuo = makeDuo($('#menuDuo'));
+  const levelDuo = makeDuo($('#levelDuo'));
+
+  /* ---------- drawing the board ---------- */
+  const boardEl = $('#board'), kingEl = $('#king'), tallyEl = $('#tally'), fxEl = $('#fx');
+  const cells = [];
+  kingEl.innerHTML = WHITE_ART.king;
+  for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.r = r; b.dataset.c = c;
+    b.setAttribute('aria-label', squareName([r, c]));
+    b.innerHTML = (c === 0 ? '<span class="lab r" aria-hidden="true">' + (SIZE - r) + '</span>' : '')
+      + (r === SIZE - 1 ? '<span class="lab f" aria-hidden="true">' + 'abcdefgh'[c] + '</span>' : '')
+      + '<span class="item"></span>';
+    b.addEventListener('click', () => onSquare(r, c));
+    boardEl.insertBefore(b, kingEl);
+    cells.push(b);
+  }
+  const cellAt = (r, c) => cells[r * SIZE + c];
+  const same = (a, b) => !!(a && b && a[0] === b[0] && a[1] === b[1]);
+
+  const foesEl = $('#foes');
+  function renderFoes() {
+    const want = [...foes].sort().map((k) => k + ':' + (foeKind[k] || 'pawn') + (gDanger && +k.split(',')[0] === 6 ? '!' : '')).join('|');
+    if (foesEl._w === want) return;
+    foesEl._w = want;
+    foesEl.innerHTML = [...foes].map((k) => { const q = k.split(','); return '<div class="foe' + (foeKind[k] ? ' threat' : '') + (gDanger && +k.split(',')[0] === 6 ? ' threat danger' : '') + '" data-k="' + k + '" style="left:' + (q[1] * 12.5) + '%;top:' + (q[0] * 12.5) + '%">' + (BLACK_ART[foeKind[k] || 'pawn']) + '</div>'; }).join('');
+  }
+  function setPiece(kind) {
+    if (kingEl._kind !== kind) { kingEl.innerHTML = WHITE_ART[kind] || WHITE_ART.king; kingEl._kind = kind; }
+  }
+  const isCorner = (r, c) => (r === 0 || r === SIZE - 1) && (c === 0 || c === SIZE - 1);
+  function boardGlow(sc) {
+    const g = new Set();
+    const add = (r, c) => g.add(r + ',' + c);
+    const all = (f) => { for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) if (f(r, c)) add(r, c); };
+    if (phase === 'dark') all((r, c) => (r + c) % 2 === 1);
+    else if (phase === 'light') all((r, c) => (r + c) % 2 === 0);
+    else if (phase === 'row') all((r) => r === 4);
+    else if (phase === 'col') all((r, c) => c === 3);
+    else if (phase === 'sq') add(4, 4);
+    else if (phase === 'corner') all((r, c) => isCorner(r, c));
+    else if (phase === 'h1') add(7, 7);
+    else if (tapOK && !done && wrongs >= 1) {
+      const bd = BD[sc.kind], rd = bd.rounds ? bd.rounds[Math.min(round, bd.rounds.length - 1)] : null;
+      if (sc.kind === 'brow') all((r) => r === rd.r);
+      else if (sc.kind === 'bcol') all((r, c) => c === rd.c);
+      else if (sc.kind === 'bname') { if (wrongs === 1) all((r, c) => c === rd.c); else add(rd.r, rd.c); }
+      else if (sc.kind === 'bcorner') all((r, c) => isCorner(r, c) && !stars.has(r + ',' + c));
+    }
+    return g;
+  }
+  function render() {
+    const sc = SCENES[idx];
+    const hintSet = new Set();
+    let pulse = false;
+    const glowSet = BD[sc.kind] ? boardGlow(sc) : new Set();
+    if (sc.kind === 'pblock' && !done) glowSet.add('3,3');
+    if (sc.kind === 'pcapture' && !locked && !done) [[3, 2], [3, 4]].forEach((q) => { if (foes.has(q.join(','))) glowSet.add(q.join(',')); });
+    if (sc.kind === 'rfar' && !locked && !done) [[0, 0], [7, 7]].forEach((q) => { if (!capt.has(q.join(','))) glowSet.add(q.join(',')); });
+    if (sc.kind === 'rblock' && !done) { glowSet.add('1,3'); glowSet.add('0,3'); }
+    if (sc.kind === 'rcapture' && !locked && !done) foes.forEach((k) => glowSet.add(k));
+    renderFoes();
+    kingEl.hidden = !!BD[sc.kind] || sc.kind[0] === 'x';
+    setPiece(sc.kind[0] === 'g' ? sc.piece : sc.kind[0] === 'p' ? 'pawn' : sc.kind[0] === 'r' ? 'rook' : 'king');
+    if (sc.kind[0] === 'x') pulse = xRender(sc, glowSet, hintSet);
+    else if (sc.kind[0] === 'g') pulse = gRender(sc, glowSet, hintSet);
+    else if (sc.kind === 'explore') {
+      neighbors(CENTRE).forEach((p) => { if (!stars.has(p.join(','))) hintSet.add(p.join(',')); });
+      pulse = true;
+    } else if (sc.kind === 'quest' && hintsOn && !locked) {
+      neighbors(king).forEach((p) => hintSet.add(p.join(',')));
+    } else if (sc.kind === 'pstep' && !locked) {
+      pawnMoves(king).forEach((p) => hintSet.add(p.join(',')));
+      pulse = true;
+    } else if (sc.kind === 'ptwo') {
+      pawnMoves(PSTART).forEach((p) => { if (!stars.has(p.join(','))) hintSet.add(p.join(',')); });
+      pulse = true;
+    } else if (sc.kind === 'rline' && !locked) {
+      rookTargets(king, new Set()).forEach((t) => hintSet.add(t.to.join(',')));
+    } else if (sc.kind === 'rquest' && hintsOn && !locked) {
+      rookTargets(king, foes).forEach((t) => hintSet.add(t.to.join(',')));
+    } else if (sc.kind === 'pquest' && hintsOn && !locked) {
+      pawnMoves(king).forEach((p) => hintSet.add(p.join(',')));
+    }
+    for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
+      const el = cellAt(r, c), key = r + ',' + c;
+      const wasNope = el.classList.contains('nope');
+      el.className = 'sq' + ((r + c) % 2 === 1 ? ' dark' : '') + (glowSet.has(key) ? ' glow' : '') + (hintSet.has(key) ? ' hint' : '') + (hintSet.has(key) && pulse ? ' pulse' : '') + (wasNope ? ' nope' : '');
+      let html = '';
+      if (stars.has(key)) html = sc.kind === 'gmate' ? CROSS : STAR;
+      else if (carrot && same(carrot, [r, c])) html = CARROT;
+      else if (trail.some((t) => t[0] === r && t[1] === c) && !same(king, [r, c])) html = '<i class="trail"></i>';
+      const item = el.querySelector('.item');
+      if (item._html !== html) { item.innerHTML = html; item._html = html; }
+    }
+    kingEl.style.setProperty('--kr', king[0]);
+    kingEl.style.setProperty('--kc', king[1]);
+  }
+  function renderTally() {
+    const sc = SCENES[idx], bd = BD[sc.kind];
+    if (bd) {
+      if (sc.kind === 'bfinale') { tallyEl.innerHTML = ''; tallyEl.removeAttribute('aria-label'); return; }
+      let n, filled, label = '';
+      if (sc.kind === 'bintro') { n = 5; filled = stars.size; }
+      else if (sc.kind === 'bcorner') { n = 4; filled = stars.size; }
+      else {
+        n = bd.rounds.length; filled = Math.min(round, n);
+        const rd = bd.rounds[Math.min(round, n - 1)];
+        if (!done) {
+          if (sc.kind === 'brow') label = 'Row ' + (SIZE - rd.r);
+          else if (sc.kind === 'bcol') label = 'Column ' + 'ABCDEFGH'[rd.c];
+          else if (sc.kind === 'bname') label = squareName([rd.r, rd.c]).toUpperCase();
+        }
+      }
+      let h = tapOK && label ? '<b class="target">' + label + '</b>' : '';
+      for (let i = 0; i < n; i++) h += SLOT(i < filled);
+      tallyEl.innerHTML = h;
+      tallyEl.setAttribute('aria-label', filled + ' of ' + n + ' done');
+      return;
+    }
+    if (sc.kind[0] === 'x') { xTally(sc); return; }
+    if (sc.kind[0] === 'g') { gTally(sc); return; }
+    if (sc.kind === 'explore') {
+      let h = '';
+      for (let i = 0; i < 8; i++) h += SLOT(i < stars.size);
+      tallyEl.innerHTML = h;
+      tallyEl.setAttribute('aria-label', stars.size + ' of 8 squares found');
+    } else if (sc.kind === 'rline') {
+      let h = '';
+      for (let i = 0; i < 4; i++) h += SLOT(i < dirs.size);
+      tallyEl.innerHTML = h; tallyEl.setAttribute('aria-label', dirs.size + ' of 4 ways');
+    } else if (sc.kind === 'rfar' || sc.kind === 'rcapture') {
+      const n = sc.kind === 'rfar' ? 2 : 3;
+      let h = '';
+      for (let i = 0; i < n; i++) h += SLOT(i < capt.size);
+      tallyEl.innerHTML = h; tallyEl.setAttribute('aria-label', capt.size + ' of ' + n + ' done');
+    } else if (sc.kind === 'rblock' || sc.kind === 'rmeet' || sc.kind === 'rfinale') {
+      tallyEl.innerHTML = ''; tallyEl.removeAttribute('aria-label');
+    } else if (sc.kind === 'pcapture') {
+      let h = '';
+      for (let i = 0; i < 2; i++) h += SLOT(i < capt.size);
+      tallyEl.innerHTML = h;
+      tallyEl.setAttribute('aria-label', capt.size + ' of 2 captured');
+    } else if (sc.kind === 'pblock') {
+      tallyEl.innerHTML = ''; tallyEl.removeAttribute('aria-label');
+    } else if (sc.kind === 'pstep' || sc.kind === 'ptwo') {
+      const n = sc.kind === 'pstep' ? 3 : 2, f = sc.kind === 'pstep' ? steps : stars.size;
+      let h = '';
+      for (let i = 0; i < n; i++) h += SLOT(i < f);
+      tallyEl.innerHTML = h;
+      tallyEl.setAttribute('aria-label', f + ' of ' + n + ' done');
+    } else if (sc.kind === 'quest' || sc.kind === 'pquest' || sc.kind === 'rquest') {
+      let h = '';
+      for (let i = 0; i < steps; i++) h += '<i class="foot"></i>';
+      tallyEl.innerHTML = h;
+      tallyEl.setAttribute('aria-label', steps + ' steps');
+    } else {
+      tallyEl.innerHTML = '';
+      tallyEl.removeAttribute('aria-label');
+    }
+  }
+  function renderDots() {
+    const d = $('#dots');
+    if (d.children.length !== SCENES.length) { d.innerHTML = ''; SCENES.forEach(() => d.appendChild(document.createElement('i'))); }
+    [...d.children].forEach((el, i) => { el.className = 'dot' + (i < idx ? ' done' : '') + (i === idx ? ' on' : ''); });
+    d.setAttribute('aria-label', 'Step ' + (idx + 1) + ' of ' + SCENES.length);
+  }
+  function setNext(enabled, label, restart) {
+    if (enabled && SCENES[idx] && !/meet|finale/.test(SCENES[idx].kind)) awardCarrot();
+    const n = $('#nextBtn');
+    n.disabled = !enabled;
+    n.classList.toggle('attn', !!enabled);
+    $('#nextLabel').textContent = label || 'Next';
+    $('#nextIcon').innerHTML = restart
+      ? '<path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/>'
+      : '<path d="M5 12h14M13 6l6 6-6 6"/>';
+  }
+
+  /* ---------- effects ---------- */
+  function sparkles(count, cell) {
+    if (reduce) return;
+    const cx = cell ? (cell[1] + 0.5) * 100 / SIZE : 50, cy = cell ? (cell[0] + 0.5) * 100 / SIZE : 50;
+    const colors = ['#FFC83D', '#F27D16', '#FFFFFF', '#C8372A'];
+    for (let i = 0; i < count; i++) {
+      const s = document.createElement('span');
+      s.className = 'spark';
+      s.style.left = (cx + (Math.random() * 10 - 5)) + '%';
+      s.style.top = (cy + (Math.random() * 10 - 5)) + '%';
+      s.style.setProperty('--dx', (Math.random() * 120 - 60) + 'px');
+      s.style.setProperty('--dy', (Math.random() * -110 - 10) + 'px');
+      s.innerHTML = STAR.replace('#FFC83D', colors[i % colors.length]);
+      fxEl.appendChild(s);
+      setTimeout(() => s.remove(), 1100);
+    }
+  }
+  function hopKing() {
+    kingEl.classList.remove('hop'); void kingEl.offsetWidth; kingEl.classList.add('hop');
+    setTimeout(() => kingEl.classList.remove('hop'), 500);
+  }
+  function mapleLook() {
+    setPose('maple', 'threeq');
+    after(900, () => setPose('maple', 'front'));
+  }
+  /* a small cheer for every correct step: Maple hops, and Foxy joins in every other time */
+  function smallCheer(cell) {
+    cheerCount++;
+    kick('maple', 'cheer', 650);
+    if (cheerCount % 2) kick('foxy', 'cheer', 650);
+    sparkles(5, cell);
+  }
+  /* the big cheer when a task is finished: both twirl */
+  function cheer() {
+    sfx.win();
+    twirl('foxy');
+    after(250, () => twirl('maple'));
+    if (reduce) { kick('foxy', 'hop', 1700); kick('maple', 'hop', 1700); }
+  }
+  function oops(lines, r, c) {
+    sfx.oops();
+    playLines(lines, 60);
+    kick('maple', 'tilt', 700);
+    kick('foxy', 'tilt', 700);
+    if (r !== undefined) {
+      const el = cellAt(r, c);
+      el.classList.remove('nope'); void el.offsetWidth; el.classList.add('nope');
+      setTimeout(() => el.classList.remove('nope'), 450);
+    }
+  }
+
+  /* ---------- scenes ---------- */
+  function enterScene(i) {
+    token++;
+    timers.forEach(clearTimeout); timers = [];
+    stopSong();
+    stopSpeech();
+    idx = i;
+    paintSongs();
+    const sc = SCENES[i];
+    xClear();
+    locked = false; done = false; hintsOn = false;
+    stars = new Set(); trail = []; steps = 0; carrot = null; king = HOME.slice(); foes = new Set(); foeKind = {}; gAtt = null; capt = new Set(); dirs = new Set(); gDanger = false; gCapN = 0; idleN = 0; armIdle();
+    setPose('foxy', 'front'); setPose('maple', 'front');
+    let lines = [];
+    round = 0; wrongs = 0; phase = 'say'; tapOK = false;
+    const bd = BD[sc.kind];
+    if (bd) {
+      lines = bd.intro.concat(bd.rounds ? [F(bd.rounds[0].ask, 'ask')] : []);
+      if (sc.kind === 'bfinale') { finishedL.board = true; setNext(true, 'Play again', true); }
+      else setNext(false, 'Next');
+    } else if (sc.kind === 'meet') { lines = TEXT.meet; setNext(true, 'Next'); }
+    else if (sc.kind === 'explore') { king = CENTRE.slice(); lines = TEXT.explore; setNext(false, 'Next'); }
+    else if (sc.kind === 'quest') {
+      const lv = LEVELS[sc.lv];
+      king = lv.king.slice(); carrot = lv.carrot.slice();
+      hintsOn = sc.lv < 2;
+      lines = TEXT.quest[sc.lv]; setNext(false, 'Next');
+    } else if (sc.kind[0] === 'x') { lines = enterX(sc); }
+    else if (sc.kind[0] === 'g') { lines = enterG(sc); }
+    else if (sc.kind === 'pmeet') { king = PSTART.slice(); lines = TEXT.pmeet; setNext(true, 'Next'); }
+    else if (sc.kind === 'pstep') { king = PMID.slice(); lines = TEXT.pstep; setNext(false, 'Next'); }
+    else if (sc.kind === 'ptwo') { king = PSTART.slice(); lines = TEXT.ptwo; setNext(false, 'Next'); }
+    else if (sc.kind === 'rmeet') { king = PMID.slice(); lines = TEXT.rmeet; setNext(true, 'Next'); }
+    else if (sc.kind === 'rline') { king = PMID.slice(); lines = TEXT.rline; setNext(false, 'Next'); }
+    else if (sc.kind === 'rfar') { king = [7, 0]; lines = TEXT.rfar; setNext(false, 'Next'); }
+    else if (sc.kind === 'rblock') { king = PMID.slice(); foes = new Set(['2,3']); lines = TEXT.rblock; setNext(false, 'Next'); }
+    else if (sc.kind === 'rcapture') { king = PMID.slice(); foes = new Set(['1,3', '4,0', '4,6']); lines = TEXT.rcapture; setNext(false, 'Next'); }
+    else if (sc.kind === 'rquest') {
+      const lv = RLEVELS[sc.lv];
+      king = lv.rook.slice(); carrot = lv.carrot.slice(); foes = new Set(lv.foes); hintsOn = true;
+      lines = TEXT.rquest[sc.lv]; setNext(false, 'Next');
+    } else if (sc.kind === 'rfinale') { finishedL.rook = true; king = PMID.slice(); lines = TEXT.rfinale; setNext(true, 'Play again', true); }
+    else if (sc.kind === 'pblock') { king = PMID.slice(); foes = new Set(['3,3']); lines = TEXT.pblock; setNext(false, 'Next'); }
+    else if (sc.kind === 'pcapture') { king = PMID.slice(); foes = new Set(['3,2', '3,3', '3,4']); lines = TEXT.pcapture; setNext(false, 'Next'); }
+    else if (sc.kind === 'pquest') {
+      const lv = PLEVELS[sc.lv];
+      king = lv.pawn.slice(); carrot = lv.carrot.slice(); hintsOn = true;
+      lines = TEXT.pquest[sc.lv]; setNext(false, 'Next');
+    } else if (sc.kind === 'pfinale') { finishedL.pawn = true; king = PMID.slice(); lines = TEXT.pfinale; setNext(true, 'Play again', true); }
+    else { finishedL.king = true; king = CENTRE.slice(); lines = TEXT.finale; setNext(true, 'Play again', true); }
+    renderDots(); render(); renderTally();
+    playLines(lines, 250, bd ? boardHook : null);
+    if (sc.kind === 'bfinale' || sc.kind === 'pfinale' || sc.kind === 'rfinale') { after(300, () => { sparkles(16); cheer(); }); }
+    if (sc.kind === 'pmeet' || sc.kind === 'rmeet') { after(700, hopKing); }
+    if (sc.kind === 'finale') { after(300, () => { sparkles(16); cheer(); }); }
+    if (sc.kind === 'meet') { after(700, hopKing); }
+  }
+
+  function onSquare(r, c) {
+    ensureAudio();
+    if (locked) return;
+    const sc = SCENES[idx], to = [r, c];
+    if (BD[sc.kind]) return boardTap(sc, r, c);
+    if (sc.kind[0] === 'p') return pawnTap(sc, to);
+    if (sc.kind[0] === 'r') return rookTap(sc, to);
+    if (sc.kind[0] === 'x') return xTap(sc, to);
+    if (sc.kind[0] === 'g') return gTap(sc, to);
+    if (sc.kind === 'meet') { hopKing(); playLines(TEXT.meetTap, 60); return; }
+    if (sc.kind === 'explore') return exploreTap(to);
+    if (sc.kind === 'quest') return questTap(to);
+  }
+
+  /* ---------- The Rook lesson ---------- */
+  const DIRWORD = { up: 'Up!', down: 'Down!', left: 'Left!', right: 'Right!' };
+  function rookOops(to, lines) {
+    sfx.wrong(); markMistake(to[0], to[1]);
+    kick('maple', 'tilt', 700); kick('foxy', 'tilt', 700);
+    playLines(lines || TEXT.roops, 60);
+    const el = cellAt(to[0], to[1]);
+    el.classList.remove('nope'); void el.offsetWidth; el.classList.add('nope');
+    setTimeout(() => el.classList.remove('nope'), 450);
+  }
+  function bumpKing() {
+    kingEl.classList.remove('bump'); void kingEl.offsetWidth; kingEl.classList.add('bump');
+    setTimeout(() => kingEl.classList.remove('bump'), 600);
+  }
+  function popFoe(key) {
+    const f = foesEl.querySelector('[data-k="' + key + '"]');
+    if (f) f.classList.add('gone');
+    setTimeout(() => { foes.delete(key); render(); }, 450);
+  }
+  function rookTap(sc, to) {
+    const key = to.join(',');
+    if (sc.kind === 'rmeet') { hopKing(); playLines(TEXT.pmeetTap, 60); return; }
+    if (sc.kind === 'rfinale') return;
+
+    if (sc.kind === 'rblock') {
+      if (to[1] !== 3 || to[0] > 1) { rookOops(to, TEXT.pglow); return; }
+      locked = true; done = true;
+      sfx.step(); king = [3, 3]; render();
+      after(420, () => { bumpKing(); sfx.oops(); kick('foxy', 'tilt', 700); kick('maple', 'tilt', 700); });
+      after(900, () => { playLines(TEXT.rblockDone, 100); setNext(true, 'Next'); });
+      return;
+    }
+
+    if (sc.kind === 'rline' || sc.kind === 'rfar' || sc.kind === 'rcapture') {
+      let ok;
+      if (sc.kind === 'rline') ok = isRookMove(PMID, to, new Set());
+      else if (sc.kind === 'rfar') ok = (key === '0,0' || key === '7,7') && !capt.has(key);
+      else ok = foes.has(key);
+      if (!ok) { rookOops(to, sc.kind === 'rline' ? TEXT.roops : TEXT.pglow); return; }
+      locked = true;
+      const home = king.slice();
+      sfx.step(); king = to.slice(); render();
+      let say;
+      if (sc.kind === 'rline') { const d = rookDir(home, to); dirs.add(d); say = [['maple', DIRWORD[d]]]; }
+      else if (sc.kind === 'rfar') { capt.add(key); say = [['maple', 'Whoosh!']]; }
+      else { capt.add(key); say = TEXT.pcaptured; }
+      after(420, () => {
+        hopKing(); sfx.star(); smallCheer(to);
+        if (sc.kind === 'rcapture') { sparkles(8, to); popFoe(key); }
+        renderTally();
+        playLines(say, 60);
+      });
+      after(1000, () => { king = home; render(); });
+      after(1450, () => {
+        locked = false;
+        const total = sc.kind === 'rline' ? dirs.size === 4 : sc.kind === 'rfar' ? capt.size === 2 : capt.size === 3;
+        if (total) {
+          done = true; locked = true; render(); cheer(); sparkles(14);
+          playLines(sc.kind === 'rline' ? TEXT.rlineDone : sc.kind === 'rfar' ? TEXT.rfarDone : TEXT.rcapDone, 300);
+          setNext(true, 'Next');
+        } else render();
+      });
+      return;
+    }
+
+    /* rquest: slide anywhere in a straight line, stopping at (or capturing) the first pawn */
+    if (!isRookMove(king, to, foes)) {
+      const straight = to[0] === king[0] || to[1] === king[1];
+      rookOops(to, straight && !same(to, king) ? TEXT.rjump : TEXT.roops);
+      return;
+    }
+    locked = true;
+    trail.push(king.slice());
+    steps++;
+    sfx.step();
+    const cap = foes.has(key);
+    king = to.slice(); render(); renderTally(); mapleLook();
+    after(420, () => {
+      hopKing();
+      if (cap) { sparkles(8, to); popFoe(key); }
+      if (same(king, carrot)) {
+        sparkles(12, carrot); carrot = null; done = true; locked = true; render(); cheer();
+        playLines(TEXT.pwin, 700); setNext(true, 'Next');
+      } else {
+        sfx.star(); smallCheer(king);
+        playLines([['maple', TEXT.cheers[(steps - 1) % TEXT.cheers.length]]], 60);
+        locked = false; render();
+      }
+    });
+  }
+
+  /* ---------- The Pawn lesson ---------- */
+  function pawnOops(r, c) {
+    sfx.wrong(); markMistake(r, c);
+    kick('maple', 'tilt', 700); kick('foxy', 'tilt', 700);
+    playLines(TEXT.poops, 60);
+    const el = cellAt(r, c);
+    el.classList.remove('nope'); void el.offsetWidth; el.classList.add('nope');
+    setTimeout(() => el.classList.remove('nope'), 450);
+  }
+  function pawnTap(sc, to) {
+    if (sc.kind === 'pmeet') { hopKing(); playLines(TEXT.pmeetTap, 60); return; }
+    if (sc.kind === 'pfinale') return;
+    const key = to.join(',');
+    if (sc.kind === 'pblock') {
+      if (!same(to, [3, 3])) { markMistake(to[0], to[1]); sfx.wrong(); playLines(TEXT.pglow, 60); return; }
+      locked = true; done = true;
+      kingEl.classList.remove('bump'); void kingEl.offsetWidth; kingEl.classList.add('bump');
+      setTimeout(() => kingEl.classList.remove('bump'), 600);
+      sfx.oops(); kick('foxy', 'tilt', 700); kick('maple', 'tilt', 700);
+      render();
+      playLines(TEXT.pblockDone, 500); setNext(true, 'Next');
+      return;
+    }
+    if (sc.kind === 'pcapture') {
+      if (same(to, [3, 3])) { markMistake(3, 3); sfx.wrong(); kingEl.classList.remove('bump'); void kingEl.offsetWidth; kingEl.classList.add('bump'); setTimeout(() => kingEl.classList.remove('bump'), 600); playLines(TEXT.pcapLocked, 60); return; }
+      if (!foes.has(key) || !pawnCaptures(PMID).some((q) => q[0] === to[0] && q[1] === to[1])) { markMistake(to[0], to[1]); sfx.wrong(); playLines(TEXT.pglow, 60); return; }
+      locked = true;
+      sfx.step();
+      king = to.slice(); render();
+      after(420, () => {
+        hopKing();
+        const f = foesEl.querySelector('[data-k="' + key + '"]');
+        if (f) f.classList.add('gone');
+        sparkles(8, to); sfx.star(); smallCheer(to);
+        capt.add(key); renderTally();
+        playLines(TEXT.pcaptured, 60);
+      });
+      after(900, () => { foes.delete(key); king = PMID.slice(); render(); });
+      after(1450, () => {
+        locked = false;
+        if (capt.size === 2) { done = true; locked = true; render(); cheer(); sparkles(14); playLines(TEXT.pcapDone, 300); setNext(true, 'Next'); }
+        else render();
+      });
+      return;
+    }
+    if (sc.kind === 'ptwo') {
+      if (!isPawnMove(PSTART, to)) { pawnOops(to[0], to[1]); return; }
+      locked = true;
+      const two = to[0] === 4;
+      playLines([['foxy', two ? 'Two steps!' : 'One step!']], 60);
+      sfx.step();
+      king = to.slice(); render(); mapleLook();
+      after(420, () => {
+        hopKing();
+        if (!stars.has(key)) { stars.add(key); sfx.star(); }
+        smallCheer(to); render(); renderTally();
+      });
+      after(1000, () => { king = PSTART.slice(); render(); });
+      after(1450, () => {
+        locked = false;
+        if (stars.size === 2) { done = true; locked = true; playLines(TEXT.ptwoDone, 200); setNext(true, 'Next'); cheer(); sparkles(14); }
+        else render();
+      });
+      return;
+    }
+    /* pstep and pquest: the pawn walks forward from where he is */
+    if (!isPawnMove(king, to)) { pawnOops(to[0], to[1]); return; }
+    locked = true;
+    trail.push(king.slice());
+    steps++;
+    sfx.step();
+    king = to.slice();
+    render(); renderTally(); mapleLook();
+    after(400, () => {
+      hopKing();
+      if (sc.kind === 'pstep') {
+        if (steps >= 3) { done = true; locked = true; render(); cheer(); sparkles(12); playLines(TEXT.pstepDone, 600); setNext(true, 'Next'); return; }
+        sfx.star(); smallCheer(king);
+        playLines([['maple', TEXT.cheers[(steps - 1) % TEXT.cheers.length]]], 60);
+        locked = false; render();
+        return;
+      }
+      if (same(king, carrot)) {
+        sparkles(12, carrot); carrot = null; done = true; locked = true; render(); cheer();
+        playLines(TEXT.pwin, 700); setNext(true, 'Next');
+      } else {
+        sfx.star(); smallCheer(king);
+        playLines([['maple', TEXT.cheers[(steps - 1) % TEXT.cheers.length]]], 60);
+        locked = false; render();
+      }
+    });
+  }
+
+  /* ---------- The Board lesson ---------- */
+  function boardHook(i, line) {
+    phase = line[2] || 'say';
+    if (phase === 'ask' && !tapOK) { tapOK = true; renderTally(); }
+    render();
+  }
+  function boardFinish(lines) {
+    done = true; tapOK = false; locked = true;
+    cheer(); sparkles(14);
+    setNext(true, 'Next');
+    render(); renderTally();
+    playLines(lines, 700, boardHook);
+  }
+  const CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="#C8372A" stroke-width="4.5" stroke-linecap="round"/><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  function markMistake(r, c) {
+    const m = document.createElement('span');
+    m.className = 'mistake';
+    m.style.left = (c * 12.5) + '%'; m.style.top = (r * 12.5) + '%';
+    m.innerHTML = CROSS;
+    fxEl.appendChild(m);
+    setTimeout(() => m.remove(), 1250);
+  }
+  function boardTap(sc, r, c) {
+    const bd = BD[sc.kind], key = r + ',' + c;
+    if (done || sc.kind === 'bfinale') return;
+    if (!tapOK) {
+      /* a tap during the explanation: skip ahead to the question, so the tap is never ignored */
+      const ask = bd.rounds ? F(bd.rounds[round].ask, 'ask') : bd.intro.filter((l) => l[2] === 'ask')[0];
+      if (ask) playLines([ask], 60, boardHook);
+      return;
+    }
+    const rd = bd.rounds ? bd.rounds[round] : null;
+    let ok, wrong = bd.wrong;
+    if (sc.kind === 'bintro') { if (stars.has(key)) return; ok = true; }
+    else if (sc.kind === 'bcorner') { if (stars.has(key)) return; ok = isCorner(r, c); }
+    else if (sc.kind === 'bcolor') {
+      const dark = (r + c) % 2 === 1;
+      ok = (dark ? 1 : 0) === rd.shade;
+      wrong = dark ? 'That one is dark. Find a light one.' : 'That one is light. Find a dark one.';
+    }
+    else if (sc.kind === 'brow') ok = r === rd.r;
+    else if (sc.kind === 'bcol') ok = c === rd.c;
+    else ok = r === rd.r && c === rd.c;
+    if (!ok) {
+      wrongs++;
+      sfx.wrong();
+      markMistake(r, c);
+      kick('maple', 'tilt', 700); kick('foxy', 'tilt', 700);
+      const el = cellAt(r, c);
+      el.classList.remove('nope'); void el.offsetWidth; el.classList.add('nope');
+      setTimeout(() => el.classList.remove('nope'), 450);
+      const again = rd ? [F(rd.ask, 'ask')] : [];
+      playLines([F(wrong)].concat(again), 60, boardHook);
+      render();
+      return;
+    }
+    stars.add(key);
+    sfx.star();
+    smallCheer([r, c]);
+    const cheerLine = F(BOARD_CHEERS[(cheerCount - 1) % BOARD_CHEERS.length]);
+    if (rd) {
+      round++; wrongs = 0;
+      if (round >= bd.rounds.length) { boardFinish([cheerLine].concat(DONE_LINE)); return; }
+      playLines([cheerLine, F(bd.rounds[round].ask, 'ask')], 60, boardHook);
+    } else {
+      const need = sc.kind === 'bintro' ? 5 : 4;
+      if (stars.size >= need) { boardFinish([cheerLine].concat(bd.done)); return; }
+      playLines([cheerLine], 60, boardHook);
+    }
+    render(); renderTally();
+  }
+
+  function exploreTap(to) {
+    const key = to.join(',');
+    if (same(to, CENTRE)) { oops(TEXT.here); return; }
+    if (!isKingMove(CENTRE, to)) { oops(TEXT.exploreFar, to[0], to[1]); return; }
+    locked = true;
+    const word = direction(CENTRE, to);
+    playLines([['maple', word.charAt(0).toUpperCase() + word.slice(1) + '!']], 60);
+    sfx.step();
+    king = to.slice(); render(); mapleLook();
+    after(420, () => {
+      hopKing();
+      if (!stars.has(key)) { stars.add(key); sfx.star(); }
+      smallCheer(to);
+      render(); renderTally();
+    });
+    after(1000, () => { king = CENTRE.slice(); render(); });
+    after(1450, () => {
+      locked = false;
+      if (stars.size === 8) {
+        done = true; locked = true;
+        playLines(TEXT.exploreDone, 200);
+        setNext(true, 'Next');
+        cheer(); sparkles(14);
+      } else { render(); }
+    });
+  }
+
+  function questTap(to) {
+    if (same(to, king)) { oops(TEXT.here); return; }
+    if (!isKingMove(king, to)) {
+      oops(TEXT.oops, to[0], to[1]);
+      if (!hintsOn) { hintsOn = true; render(); }
+      return;
+    }
+    locked = true;
+    trail.push(king.slice());
+    steps++;
+    sfx.step();
+    king = to.slice();
+    render(); renderTally(); mapleLook();
+    after(400, () => {
+      hopKing();
+      if (same(king, carrot)) { win(); }
+      else {
+        sfx.star();
+        smallCheer(king);
+        playLines([['maple', TEXT.cheers[(steps - 1) % TEXT.cheers.length]]], 60);
+        locked = false; render();
+      }
+    });
+  }
+
+  function win() {
+    const lv = LEVELS[SCENES[idx].lv];
+    const best = minMoves(lv.king, lv.carrot);
+    sparkles(12, carrot);
+    carrot = null; done = true; locked = true;
+    render();
+    cheer();
+    const text = steps === best ? 'Yum! The king took ' + numWord(steps) + ' steps. The shortest way!' : 'Yum! Thank you!';
+    playLines([['foxy', text], ['maple', 'Great job! Press the Next button!']], 700);
+    setNext(true, 'Next');
+  }
+
+  /* ---------- screens: menu, level page, lesson ---------- */
+  function show(id) {
+    ['menu', 'levelPage', 'lesson', 'stickers'].forEach((s) => { $('#' + s).hidden = (s !== id); });
+    try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+  }
+  function leaveAll() {
+    token++;
+    timers.forEach(clearTimeout); timers = [];
+    lineToken++;
+    clearTimeout(idleT);
+    stopSong();
+    stopSpeech();
+    menuDuo.stop();
+    levelDuo.stop();
+  }
+  function renderLevelButtons() {
+    const box = $('#levelBtns');
+    box.innerHTML = '';
+    FOLDERS.forEach((f, fi) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'levelbtn' + (f.game ? ' gamebtn' : '');
+      b.innerHTML = '<span class="fn"><b>' + f.name + '</b><small>' + f.note + ' &middot; ' + f.lessons.length + (f.game ? ' games' : f.lessons.length === 1 ? ' lesson' : ' lessons') + '</small></span>' + ARROW;
+      b.addEventListener('click', () => { ensureAudio(); openLevel(fi); });
+      box.appendChild(b);
+    });
+  }
+  function renderLessonList(fi) {
+    const f = FOLDERS[fi];
+    $('#levelName').textContent = f.name;
+    $('#levelNote').textContent = f.note;
+    const box = $('#lessonList');
+    box.innerHTML = '';
+    const isDone = (l) => (l.id === 'daily' ? !!Store.d.daily[todayKey()] : !!finishedL[l.id]);
+    const upNext = f.lessons.find((l) => l.ready && l.id !== 'daily' && !finishedL[l.id]);
+    f.lessons.forEach((l, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      const isNext = l === upNext;
+      b.className = 'lesson' + (l.ready ? ' ready' : '') + (isNext ? ' nextup' : '');
+      b.disabled = !l.ready;
+      b.innerHTML = '<span class="num' + (isDone(l) ? ' tick' : '') + '">' + (isDone(l) ? '&#10003;' : (i + 1)) + '</span><span class="ln">' + l.name + '</span><span class="tag' + (isNext ? ' up' : '') + '">'
+        + (l.ready ? (l.id === 'daily' ? (isDone(l) ? STAR + 'Done today' : 'New today!') : finishedL[l.id] ? STAR + 'Play again' : isNext ? 'Start here' : 'Play') : 'Coming soon') + '</span>';
+      if (l.ready) b.addEventListener('click', () => startLesson(l.id, i + 1));
+      box.appendChild(b);
+    });
+  }
+  function showMenu() {
+    leaveAll();
+    show('menu');
+    renderLevelButtons();
+    paintCarrots();
+    menuDuo.chat(CHAT.menuIntro, 500);
+  }
+  function openLevel(fi) {
+    leaveAll();
+    currentFolder = fi;
+    renderLessonList(fi);
+    paintCarrots();
+    show('levelPage');
+    levelDuo.chat(CHAT.levelIntro, 300);
+  }
+  function startLesson(id, num) {
+    ensureAudio();
+    leaveAll();
+    lessonId = id;
+    if (id === 'daily') GL.daily = buildDaily(todayKey());
+    const L = GL[id] ? [GL[id].scenes, GL[id].name] : { board: [BOARD_SCENES, 'The Board'], king: [KING_SCENES, 'The King'], pawn: [PAWN_SCENES, 'The Pawn'], rook: [ROOK_SCENES, 'The Rook'] }[id];
+    SCENES = L[0];
+    $('#lessonNum').textContent = id === 'daily' ? 'Today' : /^game/.test(id) ? 'Real game' : 'Lesson ' + num;
+    $('#dots').parentElement.hidden = /^game/.test(id);
+    $('#lessonTitle').textContent = L[1];
+    show('lesson');
+    paintCarrots();
+    enterScene(0);
+  }
+
+  /* ---------- The other lessons: bishop, queen, knight, capturing, check and checkmate, mini-games ---------- */
+  const FX = (t) => ['foxy', t], MP = (t) => ['maple', t];
+  const MEET_NEXT = MP('Now press the Next button!'), DONE_NEXT = MP('Press the Next button!'), LEARN_MORE = MP('Press Lessons to learn more!');
+  const ALL = (n, f) => Array.from({ length: n }, f);
+  const catchLines = (piece) => [FX('Capture with the ' + piece + '!'), FX('Tap a glowing square to capture!')];
+  const carrotLines = (piece) => [FX('Help the ' + piece + ' get the carrot.')];
+  const todayKey = () => { const t = new Date(); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); };
+  const dayBefore = (k) => { const p = k.split('-').map(Number); const t = new Date(p[0], p[1] - 1, p[2] - 1); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); };
+  const rng = (seedStr) => { let h = 1779033703 ^ seedStr.length; for (let i = 0; i < seedStr.length; i++) { h = Math.imul(h ^ seedStr.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); } let a = h >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+  /* a fresh set of capture puzzles for each day: every pawn can be captured straight away, nothing in the way */
+  function buildDaily(day) {
+    const R = rng('auriboom' + day);
+    const pieces = ['rook', 'bishop', 'knight', 'queen', 'rook', 'bishop', 'knight', 'queen'].sort(() => R() - 0.5).slice(0, 4);
+    const scenes = pieces.map((P) => {
+      for (let tries = 0; tries < 400; tries++) {
+        const at = [2 + Math.floor(R() * 5), Math.floor(R() * 8)];
+        const reach = movesOf(P, at, new Set()).map((m) => m.to.join(','));
+        if (reach.length < 4) continue;
+        const n = 3 + Math.floor(R() * 2);
+        const pick = reach.slice().sort(() => R() - 0.5).slice(0, n);
+        const set = new Set(pick);
+        if (pick.every((k) => isMoveOf(P, at, k.split(',').map(Number), set))) return { kind: 'gcap', L: 'daily', piece: P, at, foes: pick, lines: catchLines(P), done: [FX('Great capturing!'), DONE_NEXT] };
+      }
+      return { kind: 'gcap', L: 'daily', piece: 'rook', at: [4, 3], foes: ['1,3', '4,0', '4,6'], lines: catchLines('rook'), done: [FX('Great capturing!'), DONE_NEXT] };
+    });
+    scenes.push({ kind: 'gfinale', L: 'daily', piece: 'queen', at: [4, 3], lines: [FX('Hooray! You are a capturing champion!'), LEARN_MORE] });
+    return { name: 'Daily Puzzle', scenes };
+  }
+  function markDaily() {
+    const t = todayKey(), st = Store.d.streak;
+    if (Store.d.daily[t]) return;
+    Store.d.daily[t] = true;
+    st.n = st.last === dayBefore(t) ? st.n + 1 : 1; st.last = t;
+    [3, 7].forEach((n) => { if (st.n >= n && !Store.d.stickers['s' + n]) { Store.d.stickers['s' + n] = true; queueReward(STICKERS.find((x) => x.id === 's' + n)); } });
+    Store.save(); paintCarrots();
+  }
+  const GL = {
+    bishop: { name: 'The Bishop', scenes: [
+      { kind: 'gmeet', L: 'bishop', piece: 'bishop', at: [4, 3], lines: [FX('This is the bishop.'), MP('He wears a pointy hat!'), FX('The bishop moves in diagonal lines.'), MEET_NEXT] },
+      { kind: 'gtry', L: 'bishop', piece: 'bishop', at: [4, 3], need: 4, lines: [FX('Bishops slide corner to corner.'), MP('Diagonal lines only!'), FX('Tap a glowing square.')], done: [FX('You found all four diagonals!'), DONE_NEXT] },
+      { kind: 'gblock', L: 'bishop', piece: 'bishop', at: [4, 3], foe: [2, 5], stop: [3, 4], beyond: [[1, 6], [0, 7]], lines: [FX('A bishop cannot jump over pieces.'), MP('Uh-oh! The pawn is in the way!'), FX('Tap a glowing square.')], done: [FX('Blocked! The bishop stops before the pawn.'), DONE_NEXT] },
+      { kind: 'gcap', L: 'bishop', piece: 'bishop', at: [4, 3], foes: ['2,1', '2,5', '6,5'], lines: [FX('A bishop captures by landing on a piece.'), MP("Let's capture them all!"), FX('Tap a glowing square to capture!')], done: [FX('Bishops capture on the diagonal!'), DONE_NEXT] },
+      { kind: 'gquest', L: 'bishop', piece: 'bishop', at: [7, 2], carrot: [2, 5], foes: [], lines: carrotLines('bishop') },
+      { kind: 'gquest', L: 'bishop', piece: 'bishop', at: [7, 2], carrot: [1, 4], foes: ['4,5', '3,2'], lines: [FX('Careful! Pawns are in the way.')] },
+      { kind: 'gfinale', L: 'bishop', piece: 'bishop', at: [4, 3], lines: [FX('Hooray! The bishop goes diagonally!'), LEARN_MORE] }
+    ] },
+    queen: { name: 'The Queen', scenes: [
+      { kind: 'gmeet', L: 'queen', piece: 'queen', at: [4, 3], lines: [FX('This is the queen.'), MP('She wears a pretty crown!'), FX('The queen is the strongest piece!'), MEET_NEXT] },
+      { kind: 'gtry', L: 'queen', piece: 'queen', at: [4, 3], need: 8, lines: [FX('The queen moves like a rook and a bishop together!'), MP('Straight and diagonal!'), FX('Tap a glowing square.')], done: [FX('You found all eight ways!'), DONE_NEXT] },
+      { kind: 'gcap', L: 'queen', piece: 'queen', at: [4, 3], foes: ['1,3', '4,6', '6,1', '2,5'], lines: [FX('The queen can capture in any direction!'), MP("Let's capture them all!"), FX('Tap a glowing square to capture!')], done: [FX('Queens capture in every direction!'), DONE_NEXT] },
+      { kind: 'gquest', L: 'queen', piece: 'queen', at: [7, 3], carrot: [2, 6], foes: [], lines: carrotLines('queen') },
+      { kind: 'gquest', L: 'queen', piece: 'queen', at: [7, 3], carrot: [1, 1], foes: ['5,3', '3,1'], lines: [FX('Careful! Pawns are in the way.')] },
+      { kind: 'gfinale', L: 'queen', piece: 'queen', at: [4, 3], lines: [FX('Hooray! The queen goes everywhere!'), LEARN_MORE] }
+    ] },
+    knight: { name: 'The Knight', scenes: [
+      { kind: 'gmeet', L: 'knight', piece: 'knight', at: [4, 3], lines: [FX('This is the knight.'), MP('He looks like a horse!'), FX('The knight jumps in an L shape.'), MEET_NEXT] },
+      { kind: 'gtry', L: 'knight', piece: 'knight', at: [4, 3], need: 4, lines: [FX('Two steps, then one step to the side.'), MP('Like the letter L!'), FX('Tap a glowing square.')], done: [FX("That is the knight's L shape!"), DONE_NEXT] },
+      { kind: 'gjump', L: 'knight', piece: 'knight', at: [4, 3], lines: [FX('Look! Pawns all around the knight.'), MP('He is stuck!'), FX('The knight can jump over pieces!'), FX('Tap a glowing square.')], done: [FX('Jumped right over them!'), MP('Boing!'), DONE_NEXT] },
+      { kind: 'gcap', L: 'knight', piece: 'knight', at: [4, 3], foes: ['2,2', '5,5', '6,4'], lines: [FX('A knight captures by landing on a piece.'), MP("Let's capture them all!"), FX('Tap a glowing square to capture!')], done: [FX('Knights capture where they land!'), DONE_NEXT] },
+      { kind: 'gquest', L: 'knight', piece: 'knight', at: [7, 1], carrot: [4, 4], foes: [], lines: carrotLines('knight') },
+      { kind: 'gquest', L: 'knight', piece: 'knight', at: [7, 6], carrot: [2, 5], foes: ['5,5', '4,6', '3,3'], lines: [FX('Jump over the pawns!')] },
+      { kind: 'gfinale', L: 'knight', piece: 'knight', at: [4, 3], lines: [FX('Hooray! The knight jumps in an L!'), LEARN_MORE] }
+    ] },
+    capture: { name: 'Capturing', scenes: [
+      { kind: 'gmeet', L: 'capture', piece: 'rook', at: [4, 3], foes: ['4,6'], lines: [FX("Now let's learn to capture!"), MP('Capturing means taking a piece!'), FX('Land on a piece to take it.'), MEET_NEXT] },
+      { kind: 'gcap', L: 'capture', piece: 'rook', at: [4, 3], foes: ['1,3', '4,0', '4,6'], lines: catchLines('rook'), done: [FX('Great capturing!'), DONE_NEXT] },
+      { kind: 'gcap', L: 'capture', piece: 'bishop', at: [4, 3], foes: ['2,1', '2,5', '6,5'], lines: catchLines('bishop'), done: [FX('Great capturing!'), DONE_NEXT] },
+      { kind: 'gcap', L: 'capture', piece: 'knight', at: [4, 3], foes: ['2,2', '5,5', '6,4'], lines: catchLines('knight'), done: [FX('Great capturing!'), DONE_NEXT] },
+      { kind: 'gcap', L: 'capture', piece: 'queen', at: [4, 3], foes: ['1,3', '4,6', '6,1'], lines: catchLines('queen'), done: [FX('Great capturing!'), DONE_NEXT] },
+      { kind: 'gquest', L: 'capture', piece: 'queen', at: [7, 3], carrot: [1, 3], foes: ['5,3', '3,3'], lines: [FX('Pawns are in the way. Capture them!')] },
+      { kind: 'gfinale', L: 'capture', piece: 'queen', at: [4, 3], lines: [FX('Hooray! You are a capturing champion!'), LEARN_MORE] }
+    ] },
+    check: { name: 'Check and Checkmate', scenes: [
+      { kind: 'gmeet', L: 'check', piece: 'king', at: [7, 4], attackers: [{ kind: 'rook', at: [3, 4] }], glow: [[7, 4]], lines: [FX('This is the king again.'), MP('The king is the most important piece!'), FX('A piece that can capture the king is giving check!'), MP('Check!'), MEET_NEXT] },
+      { kind: 'gesc', L: 'check', piece: 'king', at: [4, 3], attackers: [{ kind: 'rook', at: [4, 7] }], lines: [FX('The rook is giving check!'), FX('Move the king to a safe square.')], done: [FX('The king got away from check!'), DONE_NEXT] },
+      { kind: 'gesc', L: 'check', piece: 'king', at: [4, 3], attackers: [{ kind: 'bishop', at: [1, 6] }], lines: [FX('The bishop is giving check!'), FX('Move the king to a safe square.')], done: [FX('The king got away from check!'), DONE_NEXT] },
+      { kind: 'gesc', L: 'check', piece: 'king', at: [4, 3], attackers: [{ kind: 'knight', at: [2, 4] }], lines: [FX('The knight is giving check!'), FX('Move the king to a safe square.')], done: [FX('The king got away from check!'), DONE_NEXT] },
+      { kind: 'gmate', L: 'check', piece: 'king', at: [0, 0], attackers: [{ kind: 'rook', at: [0, 7] }, { kind: 'rook', at: [1, 7] }], lines: [FX('Sometimes the king cannot get away.'), FX('Tap each glowing square to see.')], done: [FX('Checkmate! The king cannot escape.'), MP('Checkmate means the game is over!'), DONE_NEXT] },
+      { kind: 'gfinale', L: 'check', piece: 'king', at: [4, 3], lines: [FX('Hooray! Now you know check and checkmate!'), LEARN_MORE] }
+    ] },
+    mini: { name: 'Mini-Games', scenes: [
+      { kind: 'gmeet', L: 'mini', piece: 'king', at: [4, 3], lines: [FX('Time for mini games!'), MP("Let's play with all the pieces!"), MEET_NEXT] },
+      { kind: 'gquest', L: 'mini', piece: 'knight', at: [7, 6], carrot: [3, 2], foes: ['5,4', '4,5'], lines: carrotLines('knight') },
+      { kind: 'gquest', L: 'mini', piece: 'bishop', at: [7, 4], carrot: [2, 1], foes: ['4,3'], lines: carrotLines('bishop') },
+      { kind: 'gquest', L: 'mini', piece: 'rook', at: [7, 7], carrot: [0, 0], foes: ['3,7', '0,4'], lines: carrotLines('rook') },
+      { kind: 'gquest', L: 'mini', piece: 'queen', at: [7, 4], carrot: [1, 2], foes: ['5,4', '3,2'], lines: carrotLines('queen') },
+      { kind: 'gcap', L: 'mini', piece: 'queen', at: [4, 3], foes: ['1,3', '4,0', '6,5', '2,1', '4,7'], lines: [FX('Pawn Patrol! Capture all the pawns.'), FX('Tap a glowing square to capture!')], done: [FX('You captured them all!'), DONE_NEXT] },
+      { kind: 'gfinale', L: 'mini', piece: 'queen', at: [4, 3], lines: [FX('Hooray! You are a chess star!'), LEARN_MORE] }
+    ] },
+    play: { name: 'Play Time', scenes: [
+      { kind: 'gmeet', L: 'play', piece: 'rook', at: [7, 3], foes: ['1,1', '1,4', '1,6'], lines: [FX('Play time!'), FX('Little pawns want to run home.'), MP('Capture them before they get to the bottom!'), MEET_NEXT] },
+      { kind: 'gplay', L: 'play', piece: 'rook', at: [7, 3], foes: ['2,1', '3,4', '1,6'], lines: [FX('Capture all the pawns with the rook!')] },
+      { kind: 'gplay', L: 'play', piece: 'queen', at: [7, 3], foes: ['1,0', '2,3', '1,5', '3,7'], lines: [FX('Capture all the pawns with the queen!')] },
+      { kind: 'gplay', L: 'play', piece: 'knight', at: [7, 1], foes: ['2,2', '3,5', '1,4'], lines: [FX('Capture all the pawns with the knight!')] },
+      { kind: 'gplay', L: 'play', piece: 'rook', at: [7, 0], foes: ['3,2', '2,5', '1,7', '4,4'], lines: [FX('Capture all the pawns with the rook!')] },
+      { kind: 'gplay', L: 'play', piece: 'queen', at: [7, 7], foes: ['2,1', '1,4', '3,6', '2,3', '1,6'], lines: [FX('Capture all the pawns with the queen!')] },
+      { kind: 'gplay', L: 'play', piece: 'knight', at: [7, 6], foes: ['3,1', '2,4', '4,6', '1,2'], lines: [FX('Capture all the pawns with the knight!')] },
+      { kind: 'gfinale', L: 'play', piece: 'queen', at: [4, 3], lines: [FX('Hooray! You played your first game!'), LEARN_MORE] }
+    ] }
+  };
+  const GOOPS = { bishop: 'Oops! The bishop goes diagonally.', queen: 'Oops! The queen cannot go there.', knight: 'Oops! The knight moves in an L.', rook: 'Oops! The rook goes straight.', king: 'Oops! Just one little step.' };
+  const GCAUGHT = { rook: 'Oops! The rook can capture you there.', bishop: 'Oops! The bishop can capture you there.', knight: 'Oops! The knight can capture you there.' };
+  const NOFOES = new Set();
+  const cap1 = (s) => s.charAt(0).toUpperCase() + s.slice(1) + '!';
+  const gSafe = (sc) => neighbors(king).filter((q) => !gAtt.has(q.join(',')) && !foes.has(q.join(',')));
+
+  function enterG(sc) {
+    king = sc.at.slice();
+    (sc.foes || []).forEach((k) => foes.add(k));
+    (sc.attackers || []).forEach((a) => { const k = a.at.join(','); foes.add(k); foeKind[k] = a.kind; });
+    if (sc.kind === 'gblock') foes.add(sc.foe.join(','));
+    if (sc.kind === 'gjump') neighbors(sc.at).forEach((q) => foes.add(q.join(',')));
+    if (sc.carrot) { carrot = sc.carrot.slice(); hintsOn = true; }
+    if (sc.kind === 'gesc' || sc.kind === 'gmate') gAtt = attackedSquares(sc.attackers);
+    if (sc.kind === 'gplay') gDanger = true;
+    if (sc.kind === 'gmeet') { setNext(true, 'Next'); after(700, hopKing); }
+    else if (sc.kind === 'gfinale') { if (sc.L === 'daily') markDaily(); else finishedL[sc.L] = true; setNext(true, 'Play again', true); after(300, () => { sparkles(16); cheer(); }); }
+    else setNext(false, 'Next');
+    return sc.lines;
+  }
+  /* what glows and what is hinted for this scene; returns whether the hints pulse */
+  function gRender(sc, glowSet, hintSet) {
+    const P = sc.piece;
+    if (sc.kind === 'gmeet') (sc.glow || []).forEach((q) => glowSet.add(q.join(',')));
+    else if (sc.kind === 'gtry' && !locked) movesOf(P, king, NOFOES).forEach((t) => hintSet.add(t.to.join(',')));
+    else if (sc.kind === 'gblock' && !done) sc.beyond.forEach((q) => glowSet.add(q.join(',')));
+    else if (sc.kind === 'gjump' && !done) movesOf('knight', king, NOFOES).forEach((t) => hintSet.add(t.to.join(',')));
+    else if (sc.kind === 'gcap' && !locked && !done) movesOf(P, king, foes).filter((t) => t.capture).forEach((t) => glowSet.add(t.to.join(',')));
+    else if (sc.kind === 'gquest' && hintsOn && !locked) movesOf(P, king, foes).forEach((t) => hintSet.add(t.to.join(',')));
+    else if (sc.kind === 'gesc' && !done && !locked) gSafe(sc).forEach((q) => hintSet.add(q.join(',')));
+    else if (sc.kind === 'gmate' && !done) neighbors(king).forEach((q) => { if (!stars.has(q.join(','))) hintSet.add(q.join(',')); });
+    else if (sc.kind === 'gplay' && !locked && !done) movesOf(P, king, foes).forEach((t) => (t.capture ? glowSet : hintSet).add(t.to.join(',')));
+    return false;
+  }
+  function gTally(sc) {
+    let n = 0, f = 0;
+    if (sc.kind === 'gtry') { n = sc.need; f = dirs.size; }
+    else if (sc.kind === 'gcap') { n = sc.foes.length; f = capt.size; }
+    else if (sc.kind === 'gmate') { n = neighbors(sc.at).length; f = stars.size; }
+    else if (sc.kind === 'gplay') { n = sc.foes.length; f = gCapN; }
+    else if (sc.kind === 'gquest') {
+      let h = '';
+      for (let i = 0; i < steps; i++) h += '<i class="foot"></i>';
+      tallyEl.innerHTML = h; tallyEl.setAttribute('aria-label', steps + ' steps');
+      return;
+    }
+    if (!n) { tallyEl.innerHTML = ''; tallyEl.removeAttribute('aria-label'); return; }
+    let h = '';
+    for (let i = 0; i < n; i++) h += SLOT(i < f);
+    tallyEl.innerHTML = h; tallyEl.setAttribute('aria-label', f + ' of ' + n + ' done');
+  }
+  const gOops = (to, lines) => rookOops(to, lines);
+  function gFinish(lines, delay) {
+    done = true; locked = true; render(); cheer(); sparkles(14);
+    playLines(lines, delay || 300); setNext(true, 'Next');
+  }
+  /* Play Time: after every second move of the child, the pawns take a step toward home */
+  function pawnsTurn(sc) {
+    if (steps % 2 === 1) { locked = false; render(); return; }
+    const m = marchPawns(foes, king);
+    if (!m) { locked = false; render(); return; }
+    foes.delete(m.from); foes.add(m.to); render();
+    if (m.home) {
+      locked = true; done = true; sfx.wrong(); kick('maple', 'tilt', 700); kick('foxy', 'tilt', 700);
+      playLines([FX('Oh no! A pawn ran home. Try again!')], 300);
+      after(3600, () => enterScene(idx));
+      return;
+    }
+    if ([...foes].some((k) => +k.split(',')[0] === 6)) playLines([FX('Stop that pawn!')], 150);
+    locked = false; render();
+  }
+  function gTap(sc, to) {
+    const key = to.join(','), P = sc.piece;
+    if (sc.kind === 'gmeet') { hopKing(); playLines(TEXT.pmeetTap, 60); return; }
+    if (sc.kind === 'gfinale' || done) return;
+
+    if (sc.kind === 'gblock') {
+      if (!sc.beyond.some((q) => same(q, to))) { gOops(to, TEXT.pglow); return; }
+      locked = true; done = true;
+      sfx.step(); king = sc.stop.slice(); render();
+      after(420, () => { bumpKing(); sfx.oops(); kick('foxy', 'tilt', 700); kick('maple', 'tilt', 700); });
+      after(900, () => { playLines(sc.done, 100); setNext(true, 'Next'); });
+      return;
+    }
+    if (sc.kind === 'gjump') {
+      if (!isMoveOf('knight', king, to, NOFOES)) { gOops(to, TEXT.pglow); return; }
+      locked = true; sfx.step(); king = to.slice(); render();
+      after(420, () => { hopKing(); sfx.star(); sparkles(10, to); });
+      after(900, () => gFinish(sc.done, 100));
+      return;
+    }
+    if (sc.kind === 'gesc') {
+      if (!neighbors(king).some((q) => same(q, to))) { gOops(to, TEXT.pglow); return; }
+      if (gAtt.has(key)) {
+        const who = sc.attackers.find((a) => isMoveOf(a.kind, a.at, to, new Set(sc.attackers.filter((x) => x !== a).map((x) => x.at.join(',')))));
+        gOops(to, [FX(GCAUGHT[(who || sc.attackers[0]).kind])]);
+        return;
+      }
+      locked = true; sfx.step(); king = to.slice(); render();
+      after(420, () => { hopKing(); sfx.star(); sparkles(10, to); smallCheer(to); });
+      after(900, () => gFinish(sc.done, 100));
+      return;
+    }
+    if (sc.kind === 'gmate') {
+      if (!neighbors(king).some((q) => same(q, to))) { gOops(to, TEXT.pglow); return; }
+      if (stars.has(key)) return;
+      stars.add(key); sfx.wrong(); render(); renderTally();
+      kick('maple', 'tilt', 700); kick('foxy', 'tilt', 700);
+      if (stars.size === neighbors(king).length) { locked = true; after(500, () => gFinish(sc.done, 100)); }
+      else playLines([FX('Not safe! A rook can capture there.')], 60);
+      return;
+    }
+
+    if (sc.kind === 'gplay') {
+      if (locked) return;
+      if (!isMoveOf(P, king, to, foes)) { gOops(to, [FX(GOOPS[P])]); return; }
+      locked = true; steps++;
+      const cap = foes.has(key);
+      sfx.step(); king = to.slice(); if (cap) gCapN++;
+      render(); renderTally();
+      after(380, () => {
+        hopKing();
+        if (cap) { sfx.star(); sparkles(8, to); popFoe(key); playLines(TEXT.pcaptured, 60); }
+        if (gCapN === sc.foes.length) { after(550, () => gFinish([FX('You captured them all!'), DONE_NEXT], 200)); return; }
+        after(cap ? 800 : 350, () => pawnsTurn(sc));
+      });
+      return;
+    }
+    if (sc.kind === 'gtry' || sc.kind === 'gcap') {
+      let ok;
+      if (sc.kind === 'gtry') ok = isMoveOf(P, sc.at, to, NOFOES);
+      else ok = foes.has(key) && isMoveOf(P, king, to, foes);
+      if (!ok) { gOops(to, sc.kind === 'gtry' ? [FX(GOOPS[P])] : TEXT.pglow); return; }
+      locked = true;
+      const home = king.slice();
+      sfx.step(); king = to.slice(); render();
+      let say;
+      if (sc.kind === 'gtry') { dirs.add(moveCat(P, home, to)); say = [MP(P === 'knight' ? 'Boing!' : cap1(moveCat(P, home, to)))]; }
+      else { capt.add(key); say = TEXT.pcaptured; }
+      after(420, () => {
+        hopKing(); sfx.star(); smallCheer(to);
+        if (sc.kind === 'gcap') { sparkles(8, to); popFoe(key); }
+        renderTally();
+        playLines(say, 60);
+      });
+      after(1000, () => { king = home; render(); });
+      after(1450, () => {
+        locked = false;
+        const total = sc.kind === 'gtry' ? dirs.size >= sc.need : capt.size === sc.foes.length;
+        if (total) gFinish(sc.done, 300); else render();
+      });
+      return;
+    }
+
+    /* gquest: the piece moves by its own rules, and may capture on the way */
+    if (!isMoveOf(P, king, to, foes)) {
+      const dr = to[0] - king[0], dc = to[1] - king[1];
+      const slideOK = P === 'rook' ? (!dr || !dc) : P === 'bishop' ? Math.abs(dr) === Math.abs(dc) : P === 'queen' ? (!dr || !dc || Math.abs(dr) === Math.abs(dc)) : false;
+      gOops(to, slideOK && (dr || dc) ? [FX('A ' + P + ' cannot jump over pieces.')] : [FX(GOOPS[P])]);
+      return;
+    }
+    locked = true;
+    trail.push(king.slice()); steps++;
+    sfx.step();
+    const cap = foes.has(key);
+    king = to.slice(); render(); renderTally(); mapleLook();
+    after(420, () => {
+      hopKing();
+      if (cap) { sparkles(8, to); popFoe(key); }
+      if (same(king, carrot)) {
+        sparkles(12, carrot); carrot = null; done = true; locked = true; render(); cheer();
+        playLines(TEXT.pwin, 700); setNext(true, 'Next');
+      } else {
+        sfx.star(); smallCheer(king);
+        playLines([MP(TEXT.cheers[(steps - 1) % TEXT.cheers.length])], 60);
+        locked = false; render();
+      }
+    });
+  }
+
+
+
+  /* ---------- Level 2: the real-chess engine (setup, puzzles, catch the king) ---------- */
+  const XNAME = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen' };
+  const xArt = (p) => (p.c === 'w' ? WHITE_ART : BLACK_ART)[p.t === 'k' ? 'king' : XNAME[p.t]];
+  const xEl = $('#xEl');
+  let xst = null, xid = {}, xEls = {}, xnext = 1, xsel = null, xfails = 0, xHint = false, xstep = 0, xplaced = 0, KQK = null, xSetupSet = new Set();
+  function xClear() { xEl.innerHTML = ''; xid = {}; xEls = {}; xst = null; xsel = null; xfails = 0; xHint = false; xstep = 0; xplaced = 0; }
+  function xAdd(key, p, pop) {
+    const id = 'x' + (xnext++), q = key.split(','), el = document.createElement('div');
+    el.className = 'foe xp' + (pop ? ' pop' : '');
+    el.style.left = (q[1] * 12.5) + '%'; el.style.top = (q[0] * 12.5) + '%';
+    el.innerHTML = xArt(p); el.dataset.k = key;
+    xEl.appendChild(el); xid[key] = id; xEls[id] = el;
+    return id;
+  }
+  function xLoad(sc) {
+    xEl.innerHTML = ''; xid = {}; xEls = {};
+    xst = CH.cpos({ pcs: sc.pos || {}, ep: sc.ep || null, cast: sc.cast || {} });
+    Object.keys(xst.pcs).forEach((k) => xAdd(k, xst.pcs[k]));
+    xsel = null; xSync();
+  }
+  function xSync() {
+    Object.keys(xid).forEach((k) => { const el = xEls[xid[k]]; if (el) { el.classList.toggle('sel', xsel === k); el.dataset.k = k; } });
+    ['w', 'b'].forEach((col) => { const k = xst && CH.kingOf(xst.pcs, col); if (k && xid[k]) xEls[xid[k]].classList.toggle('threat', CH.inCheck(xst, col)); });
+  }
+  /* move one piece on the board, with animation; keeps ids in step with the position */
+  function xAnimate(mv) {
+    const id = xid[mv.from], el = xEls[id], pcol = (xst && xst.pcs[mv.from] && xst.pcs[mv.from].c) || 'w';
+    if (mv.cap && xid[mv.cap]) { const ce = xEls[xid[mv.cap]]; ce.classList.add('gone'); setTimeout(() => ce.remove(), 450); delete xEls[xid[mv.cap]]; delete xid[mv.cap]; }
+    delete xid[mv.from]; xid[mv.to] = id;
+    const q = mv.to.split(',');
+    el.style.left = (q[1] * 12.5) + '%'; el.style.top = (q[0] * 12.5) + '%';
+    if (mv.promo) setTimeout(() => { el.innerHTML = xArt({ t: 'q', c: pcol }); el.classList.add('pop'); }, 380);
+    if (mv.castle) {
+      const rf = mv.castle === 'K' ? '7,7' : '7,0', rt = mv.castle === 'K' ? '7,5' : '7,3', rid = xid[rf], rel = xEls[rid];
+      delete xid[rf]; xid[rt] = rid; const rq = rt.split(',');
+      setTimeout(() => { rel.style.left = (rq[1] * 12.5) + '%'; rel.style.top = (rq[0] * 12.5) + '%'; }, 250);
+    }
+  }
+  /* what counts as winning a puzzle */
+  function xGoal(sc, mv, before, after) {
+    const g = sc.goal;
+    if (g === 'any') return true;
+    if (g === 'reach') return mv.to === sc.target;
+    if (g === 'cap') return !!mv.cap;
+    if (g === 'promo') return !!mv.promo;
+    if (g === 'ep') return !!mv.ep;
+    if (g === 'castle') return !!mv.castle;
+    if (g === 'mate') return CH.isMate(after, 'b');
+    if (g === 'safe') return !!mv.cap && !CH.isAttacked(after.pcs, mv.to, 'b');
+    return false;
+  }
+  function xGood(sc) { /* every white move that would win this puzzle */
+    if (!xst) return [];
+    return CH.allLegal(xst, 'w').filter((m) => xGoal(sc, m, xst, CH.applyMove(xst, m)));
+  }
+  function xMovable(st) { return Object.keys(st.pcs).filter((k) => st.pcs[k].c === 'w' && CH.legal(st, k).length); }
+  function xTap(sc, to) {
+    const key = to.join(',');
+    if (sc.kind === 'xmeet') { playLines([MP('Press the Next button!')], 60); return; }
+    if (sc.kind === 'xfinale' || done) return;
+    if (sc.kind === 'xsetup') return xSetupTap(sc, to);
+    const p = xst.pcs[key];
+    if (p && p.c === 'w') {
+      if (xsel === key) xsel = null;
+      else if (!CH.legal(xst, key).length) { xOops(to, [FX('That piece cannot move now.')]); return; }
+      else { xsel = key; sfx.step(); }
+      render(); return;
+    }
+    if (!xsel) { const m = xMovable(xst); if (m.length === 1) { xsel = m[0]; } else { xOops(to, [FX('Tap a piece first!')]); return; } }
+    const mv = CH.legal(xst, xsel).find((m) => m.to === key);
+    if (!mv) {
+      const pseudoOk = CH.pseudo(xst, xsel).some((m) => m.to === key);
+      xOops(to, [FX(pseudoOk ? 'That leaves your king in check!' : 'That piece cannot go there.')]);
+      return;
+    }
+    xDo(sc, mv);
+  }
+  function xOops(to, lines) { rookOops(to, lines); }
+  function xDo(sc, mv) {
+    if (sc.kind === 'xgame') return gPlayer(sc, mv);
+    const before = xst, nst = CH.applyMove(xst, mv);
+    if (sc.kind === 'xchase') {
+      const q = Object.keys(nst.pcs).find((k) => nst.pcs[k].t === 'q' && nst.pcs[k].c === 'w');
+      if (CH.isStale(nst, 'b')) { xOops(mv.to.split(',').map(Number), [FX('Careful! The king cannot move. That is a draw.')]); return; }
+      if (q && CH.isAttacked(nst.pcs, q, 'b') && !CH.isAttacked(nst.pcs, q, 'w')) { xOops(mv.to.split(',').map(Number), [FX('Careful! The king would take the queen!')]); return; }
+    }
+    locked = true; xsel = null; xHint = false; steps++;
+    sfx.step();
+    xAnimate(mv); xst = nst; xSync(); render();
+    const win = xGoal(sc, mv, before, nst);
+    after_(mv, sc, win, before);
+  }
+  function after_(mv, sc, win, before) {
+    const to = mv.to.split(',').map(Number);
+    after(560, () => {
+      if (mv.cap) { sparkles(8, to); }
+      if (win) {
+        sparkles(14, to); sfx.star();
+        done = true; locked = true; render(); cheer();
+        playLines(sc.win || [FX('You got it!'), DONE_NEXT], 200); setNext(true, 'Next');
+        return;
+      }
+      if (sc.kind === 'xchase') { after(350, () => xBlackReply(sc)); return; }
+      if (sc.free) { locked = false; render(); return; }
+      /* not the winning move: show why, then put the pieces back */
+      xfails++;
+      sfx.wrong(); kick('maple', 'tilt', 700); kick('foxy', 'tilt', 700);
+      if (sc.goal === 'safe' && mv.cap) {
+        Object.keys(xst.pcs).forEach((k) => { if (xst.pcs[k].c === 'b' && CH.attackSquares(xst.pcs, k).includes(mv.to) && xid[k]) xEls[xid[k]].classList.add('threat'); });
+      }
+      playLines(sc.retry || [FX('Not quite. Try again!')], 60);
+      after(2300, () => { xLoad(sc); if (sc.pre) xPre(sc); locked = false; render(); });
+    });
+  }
+  /* the lone king walks somewhere; a random legal square */
+  function xBlackReply(sc) {
+    const moves = CH.allLegal(xst, 'b');
+    if (!moves.length) { locked = false; render(); return; }
+    const mv = moves[Math.floor(Math.random() * moves.length)];
+    xAnimate(mv); xst = CH.applyMove(xst, mv); xSync(); render();
+    after(420, () => { locked = false; render(); });
+  }
+  /* a good move for White in King+Queen v King, from the table (or a quick guess when the table is missing) */
+  function chaseHint() {
+    if (!xst) return null;
+    const idxOf = (st) => { const g = (t, c) => { const k = Object.keys(st.pcs).find((x) => st.pcs[x].t === t && st.pcs[x].c === c); const q = k.split(','); return q[0] * 8 + +q[1]; }; return g('k', 'w') * 4096 + g('q', 'w') * 64 + g('k', 'b'); };
+    const dist = (a, b) => { const x = a.split(','), y = b.split(','); return Math.max(Math.abs(x[0] - y[0]), Math.abs(x[1] - y[1])); };
+    let best = null, bs = 1e9;
+    CH.allLegal(xst, 'w').forEach((mv) => {
+      const n = CH.applyMove(xst, mv);
+      if (CH.isMate(n, 'b')) { if (bs > -1) { bs = -1; best = mv; } return; }
+      if (CH.isStale(n, 'b')) return;
+      const q = Object.keys(n.pcs).find((k) => n.pcs[k].t === 'q');
+      if (CH.isAttacked(n.pcs, q, 'b') && !CH.isAttacked(n.pcs, q, 'w')) return;
+      let s;
+      if (KQK) { s = 0; CH.allLegal(n, 'b').forEach((r) => { const n2 = CH.applyMove(n, r); if (!Object.keys(n2.pcs).some((k) => n2.pcs[k].t === 'q')) { s = 99; return; } s = Math.max(s, KQK[idxOf(n2)] || 99); }); }
+      else s = CH.allLegal(n, 'b').length * 10 + dist(CH.kingOf(n.pcs, 'w'), CH.kingOf(n.pcs, 'b'));
+      if (s < bs) { bs = s; best = mv; }
+    });
+    return best;
+  }
+  /* setting up the board: tap the home squares, piece by piece */
+  const HOME_ROW = { r: [0, 7], n: [1, 6], b: [2, 5], q: [3], k: [4] };
+  function xSetupTargets(sc) { const t = sc.steps[xstep].t; return (t === 'p' ? [0, 1, 2, 3, 4, 5, 6, 7].map((c) => '6,' + c) : HOME_ROW[t].map((c) => '7,' + c)).filter((k) => !xst.pcs[k]); }
+  function xSetupTap(sc, to) {
+    const key = to.join(','), st = sc.steps[xstep];
+    if (!xSetupTargets(sc).includes(key)) { xOops(to, st.oops || [FX('Not there. Try a glowing square.')]); return; }
+    xst.pcs[key] = { t: st.t, c: 'w' }; xAdd(key, xst.pcs[key], true);
+    sfx.star(); xplaced++; sparkles(6, to); renderTally();
+    if (xSetupTargets(sc).length) { render(); return; }
+    if (xstep < sc.steps.length - 1) { xstep++; render(); renderTally(); playLines(sc.steps[xstep].lines, 400); return; }
+    /* all of White is home: Black copies */
+    locked = true; render();
+    after(500, () => {
+      Object.keys(xst.pcs).filter((k) => xst.pcs[k].c === 'w').forEach((k) => { const q = k.split(','), t = xst.pcs[k].t, nk = (7 - q[0]) + ',' + q[1]; xst.pcs[nk] = { t, c: 'b' }; xAdd(nk, xst.pcs[nk], true); });
+      sparkles(20); sfx.win();
+      after(400, () => { gFinish(sc.win, 300); renderTally(); });
+    });
+  }
+  function enterX(sc) {
+    xClear();
+    if (sc.kind === 'xgame') { gStart(sc); return sc.lines; }
+    if (sc.kind === 'xsetup') { xst = CH.cpos({ pcs: {} }); }
+    else {
+      xLoad(sc);
+      if (sc.kind === 'xchase' && !KQK) { try { fetch('audio/kqk.txt').then((r) => r.text()).then((t) => { const bin = atob(t.trim()); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); KQK = u; }).catch(() => {}); } catch (e) { /* the hint still works without the table */ } }
+    }
+    if (sc.kind === 'xmeet') setNext(true, 'Next');
+    else if (sc.kind === 'xfinale') { finishedL[sc.L] = true; setNext(true, 'Play again', true); after(300, () => { sparkles(16); cheer(); }); }
+    else setNext(false, 'Next');
+    let lines = sc.lines;
+    if (sc.kind === 'xsetup') lines = sc.lines.concat(sc.steps[0].lines);
+    if (sc.pre) { locked = true; after(1600, () => { xPre(sc); after(600, () => { locked = false; render(); }); }); }
+    return lines;
+  }
+  /* Black's scripted move before the puzzle starts (the pawn that took two steps) */
+  function xPre(sc) {
+    const mv = CH.legal(xst, sc.pre.from).find((m) => m.to === sc.pre.to) || { from: sc.pre.from, to: sc.pre.to };
+    xAnimate(mv); const n = CH.applyMove(xst, mv); n.ep = sc.pre.ep; xst = n; xSync();
+  }
+  function xRender(sc, glowSet, hintSet) {
+    if (sc.kind === 'xsetup') { if (!locked) xSetupTargets(sc).forEach((k) => glowSet.add(k)); return true; }
+    if (!xst || sc.kind === 'xmeet' || sc.kind === 'xfinale' || done) return false;
+    if (xsel) { CH.legal(xst, xsel).forEach((m) => (m.cap ? glowSet : hintSet).add(m.to)); return false; }
+    if (xHint && !locked) {
+      const good = sc.kind === 'xchase' ? [chaseHint()].filter(Boolean) : sc.kind === 'xgame' ? [gHintGet()].filter(Boolean) : xGood(sc);
+      good.forEach((m) => { glowSet.add(m.from); if (xfails >= 2 || sc.kind === 'xchase' || sc.kind === 'xgame') hintSet.add(m.to); });
+      return true;
+    }
+    if (xfails >= 1 && !locked) { xGood(sc).forEach((m) => glowSet.add(m.from)); return true; }
+    return false;
+  }
+  function xTally(sc) {
+    if (sc.kind === 'xgame') { tallyEl.innerHTML = '<span class="target">' + gMsg + '</span>'; tallyEl.removeAttribute('aria-label'); return; }
+    if (sc.kind === 'xsetup') { const n = sc.steps.length, f = done ? n : xstep; let h = ''; for (let i = 0; i < n; i++) h += SLOT(i < f); tallyEl.innerHTML = h; tallyEl.setAttribute('aria-label', f + ' of ' + n + ' kinds of pieces'); return; }
+    tallyEl.innerHTML = ''; tallyEl.removeAttribute('aria-label');
+  }
+
+  /* ---------- Level 2 lessons ---------- */
+  const XP = {'escMove':{'7,4':'wk','0,4':'br','0,0':'bk'},'escBlock':{'7,6':'wk','6,5':'wp','6,6':'wp','6,7':'wp','7,0':'br','4,3':'wr','0,7':'bk'},'escCap':{'7,0':'wr','7,3':'bq','7,5':'wk','5,5':'bk'},'escMini':{'7,4':'wk','4,1':'bb','0,0':'bk','6,0':'wp'},'mate':[{'2,7':'wk','5,4':'wq','0,7':'bk','6,1':'bp'},{'5,6':'wk','3,3':'wr','7,7':'bk','1,3':'bp','4,1':'bp'},{'0,2':'wk','2,3':'wr','0,0':'bk','1,7':'bp'},{'2,0':'wk','4,6':'wq','4,1':'wb','0,7':'bk','6,3':'bp','1,7':'bp'},{'2,3':'wk','4,3':'wq','0,3':'bk','5,7':'bp','5,1':'bp','1,1':'bp'}],'mateMini':[{'0,5':'wk','5,4':'wq','2,4':'wb','7,0':'bk'},{'5,7':'wk','1,2':'wr','7,7':'bk','2,5':'bp','4,5':'bp'},{'2,7':'wk','3,3':'wr','0,7':'bk','6,7':'bp','1,5':'bp'},{'2,3':'wk','4,4':'wq','6,4':'wb','0,3':'bk','4,1':'bp'}],'safe':[{'4,0':'wk','7,2':'wb','5,3':'bk','4,5':'bp','3,6':'bp','5,0':'bp','0,2':'br'},{'6,2':'wk','5,6':'wn','3,3':'bk','4,4':'bp','4,1':'bp','6,0':'bp','3,7':'br'},{'5,0':'wk','4,3':'wq','3,6':'bk','4,7':'bp','3,7':'bp','1,3':'bp','2,3':'bp'},{'3,0':'wk','4,2':'wr','3,4':'bk','3,6':'bp','4,3':'bp','5,5':'bn','1,2':'bp'}],'safeMini':[{'2,7':'wk','5,6':'wq','0,4':'bk','6,5':'bp','3,6':'bp','2,6':'bn','6,3':'br'},{'3,5':'wk','7,6':'wr','3,7':'bk','3,4':'bp','4,0':'bp','4,6':'bn','7,0':'br'}]};
+  const XG = (pos, goal, lines, win, retry, extra) => Object.assign({ kind: 'xgo', pos, goal, lines, win, retry }, extra || {});
+  const MATE_LINES = [FX('Find checkmate in one move!')], MATE_WIN = [FX('Checkmate! The king cannot escape.'), DONE_NEXT], MATE_RETRY = [FX('Not yet. Look for a check the king cannot escape.')];
+  const SAFE_LINES = [FX('Capture the piece that is not guarded!')], SAFE_WIN = [FX('Yes! Nobody can take back!'), DONE_NEXT], SAFE_RETRY = [FX('Oh no! He was guarded! Try again.')];
+  const XF = (L, lines) => ({ kind: 'xfinale', L, pos: {}, lines });
+  const XM = (L, pos, lines, extra) => Object.assign({ kind: 'xmeet', L, pos, lines }, extra || {});
+  const STEP = (t, lines, oops) => ({ t, lines, oops });
+  Object.assign(GL, {
+    setup: { name: 'Setting Up', scenes: [
+      XM('setup', {}, [FX('Time to set up the board!'), MP('Every piece has a home.'), MEET_NEXT]),
+      { kind: 'xsetup', L: 'setup', pos: {}, lines: [FX('Tap the glowing squares.')], steps: [
+        STEP('r', [FX('Rooks go in the corners.')], [FX('Rooks live in the corners.')]),
+        STEP('n', [FX('Knights stand next to the rooks.')], [FX('Knights stand next to the rooks.')]),
+        STEP('b', [FX('Bishops stand next to the knights.')], [FX('Bishops stand next to the knights.')]),
+        STEP('q', [FX('The queen goes on her own color.')], [FX('The queen goes on her own color.')]),
+        STEP('k', [FX('The king stands next to the queen.')], [FX('The king stands next to the queen.')]),
+        STEP('p', [FX('Pawns stand in front. Tap all eight!')], [FX('Pawns stand in front.')])
+      ], win: [FX('The other side copies you!'), DONE_NEXT] },
+      XF('setup', [FX('Hooray! You can set up the board!'), LEARN_MORE])
+    ] },
+    pawn2: { name: 'Pawn Tricks', scenes: [
+      XM('pawn2', { '6,4': 'wp' }, [FX('Pawns know some tricks.'), MP('Let us try them!'), MEET_NEXT]),
+      XG({ '6,4': 'wp' }, 'reach', [FX('On his first move, a pawn can take two steps!'), FX('Tap the pawn, then tap two squares ahead.')], [FX('Two steps!'), DONE_NEXT], [FX('Try the two steps!')], { target: '4,4' }),
+      XG({ '4,3': 'wp', '3,3': 'bp', '3,2': 'bp', '3,4': 'bp' }, 'cap', [FX('Pawns move straight, but capture across!'), FX('Capture a pawn!')], [FX('Great capturing!'), DONE_NEXT]),
+      XG({ '3,2': 'wp' }, 'promo', [FX('Walk to the very top!'), MP('Something magic happens!')], [FX('The pawn became a queen!'), MP('She wears a pretty crown!'), DONE_NEXT], null, { free: true }),
+      XF('pawn2', [FX('Hooray! Now you know the pawn tricks!'), LEARN_MORE])
+    ] },
+    protect: { name: 'Protect the King', scenes: [
+      XM('protect', { '7,4': 'wk', '0,4': 'br', '0,0': 'bk' }, [FX('A piece that can capture the king is giving check!'), FX('The king must get out of check.'), MP('There are three ways!'), MEET_NEXT]),
+      XG(XP.escMove, 'any', [FX('Way one: move the king away.'), FX('Tap the king, then tap a safe square.')], [FX('The king got away from check!'), DONE_NEXT]),
+      XG(XP.escBlock, 'any', [FX('Way two: block the check.'), FX('Put a piece in the way!')], [FX('Blocked! The king is safe.'), DONE_NEXT]),
+      XG(XP.escCap, 'any', [FX('Way three: capture the piece that gives check!'), FX('Tap your rook, then capture!')], [FX('Captured!'), FX('The king is safe.'), DONE_NEXT]),
+      XF('protect', [FX('Hooray! You can protect the king!'), LEARN_MORE])
+    ] },
+    mate1: { name: 'Checkmate in One', scenes: [
+      XM('mate1', { '0,7': 'bk', '2,7': 'wk', '0,4': 'wq' }, [FX('Checkmate! The king cannot escape.'), MP('Checkmate means the game is over!'), FX('Can you find checkmate in one move?'), MEET_NEXT]),
+      XG(XP.mate[0], 'mate', MATE_LINES, MATE_WIN, MATE_RETRY),
+      XG(XP.mate[1], 'mate', MATE_LINES, MATE_WIN, MATE_RETRY),
+      XG(XP.mate[2], 'mate', MATE_LINES, MATE_WIN, MATE_RETRY),
+      XG(XP.mate[3], 'mate', MATE_LINES, MATE_WIN, MATE_RETRY),
+      XG(XP.mate[4], 'mate', MATE_LINES, MATE_WIN, MATE_RETRY),
+      XF('mate1', [FX('Hooray! You can find checkmate!'), LEARN_MORE])
+    ] },
+    safe: { name: 'Safe or Guarded?', scenes: [
+      XM('safe', XP.safe[0], [FX('Some pieces are guarded.'), MP('Guarded means a friend protects it!'), FX('If you capture a guarded piece, you lose yours!'), MEET_NEXT]),
+      XG(XP.safe[0], 'safe', SAFE_LINES, SAFE_WIN, SAFE_RETRY),
+      XG(XP.safe[1], 'safe', SAFE_LINES, SAFE_WIN, SAFE_RETRY),
+      XG(XP.safe[2], 'safe', SAFE_LINES, SAFE_WIN, SAFE_RETRY),
+      XG(XP.safe[3], 'safe', SAFE_LINES, SAFE_WIN, SAFE_RETRY),
+      XF('safe', [FX('Hooray! You think before you capture!'), LEARN_MORE])
+    ] },
+    special: { name: 'Special Moves', scenes: [
+      XM('special', { '7,4': 'wk', '7,7': 'wr' }, [FX('Two special moves!'), MP('Castling and en passant!'), MEET_NEXT]),
+      XG({ '7,4': 'wk', '7,7': 'wr', '6,5': 'wp', '6,6': 'wp', '6,7': 'wp' }, 'castle', [FX('Castling! The king takes two steps toward the rook.'), FX('Then the rook jumps over him!'), FX('Tap the king, then tap two steps right.')], [FX('Castling! The king is safe.'), DONE_NEXT], [FX('Try two steps toward the rook!')], { cast: { wK: true } }),
+      XG({ '3,4': 'wp', '1,3': 'bp' }, 'ep', [FX('Look! The black pawn takes two steps.'), FX('Capture him as he passes. That is en passant!'), FX('Tap your pawn, then capture across.')], [FX('En passant! You captured him!'), DONE_NEXT], [FX('Try capturing across!')], { pre: { from: '1,3', to: '3,3', ep: '2,3' } }),
+      XF('special', [FX('Hooray! You know the special moves!'), LEARN_MORE])
+    ] },
+    mini2: { name: 'Mini-Games 2', scenes: [
+      XM('mini2', { '7,4': 'wk', '7,3': 'wq', '0,4': 'bk' }, [FX('Mini games again!'), MP('Use everything you learned!'), MEET_NEXT]),
+      XG(XP.mateMini[0], 'mate', MATE_LINES, MATE_WIN, MATE_RETRY),
+      XG(XP.safeMini[0], 'safe', SAFE_LINES, SAFE_WIN, SAFE_RETRY),
+      XG(XP.escMini, 'any', [FX('Get the king out of check!')], [FX('The king got away from check!'), DONE_NEXT]),
+      XG(XP.mateMini[1], 'mate', MATE_LINES, MATE_WIN, MATE_RETRY),
+      XG(XP.safeMini[1], 'safe', SAFE_LINES, SAFE_WIN, SAFE_RETRY),
+      XG(XP.mateMini[2], 'mate', MATE_LINES, MATE_WIN, MATE_RETRY),
+      XF('mini2', [FX('Hooray! You are a puzzle star!'), LEARN_MORE])
+    ] },
+    chase: { name: 'Catch the King', scenes: [
+      XM('chase', { '7,4': 'wk', '7,3': 'wq', '0,4': 'bk' }, [FX('Now catch the lonely king!'), MP('Use your queen and king together!'), FX('Trap him so he cannot move!'), MEET_NEXT]),
+      { kind: 'xchase', L: 'chase', pos: { '5,2': 'wk', '4,4': 'wq', '3,0': 'bk' }, goal: 'mate', lines: [FX('Catch the king with checkmate!'), FX('Tap a piece, then tap a square.')], win: [FX('Checkmate! The king cannot escape.'), DONE_NEXT] },
+      { kind: 'xchase', L: 'chase', pos: { '5,0': 'wk', '3,1': 'wq', '0,0': 'bk' }, goal: 'mate', lines: [FX('Catch the king again!')], win: [FX('Checkmate! The king cannot escape.'), DONE_NEXT] },
+      { kind: 'xchase', L: 'chase', pos: { '5,0': 'wk', '3,0': 'wq', '0,4': 'bk' }, goal: 'mate', lines: [FX('One more time. Catch the king!')], win: [FX('Checkmate! The king cannot escape.'), DONE_NEXT] },
+      XF('chase', [FX('Hooray! You caught the king!'), LEARN_MORE])
+    ] }
+  });
+
+
+  /* ---------- The real game: play a whole game of chess against the computer ---------- */
+  let gHist = [], gHalf = 0, gOver = false, gHintMv = null, gMsg = 'Your turn';
+  const GMSG = {
+    start: [FX("Let's play a real game!"), FX('You are White. You go first!'), MP('Tap a piece, then tap a square.')],
+    check: [FX('Check! Protect your king!')],
+    win: [FX('Checkmate! You won the game!'), MP('Hooray! You are a chess champion!')],
+    lose: [FX('Oh no, checkmate! Good game!'), MP('Press the button to play again!')],
+    draw: [FX('It is a draw. Nobody can win.'), MP('Press the button to play again!')],
+    undo: [FX('No problem. Try again!')]
+  };
+  Object.assign(GL, [1, 2, 3].reduce((o, n) => { o['game' + n] = { name: ['Easy', 'Medium', 'Tricky'][n - 1] + ' Game', scenes: [{ kind: 'xgame', L: 'game' + n, lvl: n, lines: GMSG.start, msgs: GMSG }] }; return o; }, {}));
+  const UNDO_ICON = '<path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 0 12" transform="translate(0 -6)"/>';
+  const AGAIN_ICON = '<path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/>';
+  function gBtn() {
+    const n = $('#nextBtn');
+    n.disabled = gOver ? false : !(gHist.length && !locked);
+    n.classList.toggle('attn', gOver);
+    $('#nextLabel').textContent = gOver ? 'Play again' : 'Undo';
+    $('#nextIcon').innerHTML = gOver ? AGAIN_ICON : UNDO_ICON;
+  }
+  function gStatus(t) { gMsg = t; renderTally(); }
+  function xLoadState(st) {
+    xEl.innerHTML = ''; xid = {}; xEls = {};
+    xst = GE.snap(st);
+    Object.keys(xst.pcs).forEach((k) => xAdd(k, xst.pcs[k]));
+    xsel = null; xSync();
+  }
+  function gStart() {
+    gHist = []; gHalf = 0; gOver = false; gHintMv = null; gMsg = 'Your turn';
+    xLoadState(GE.startPos());
+    gBtn();
+  }
+  function gHintGet() { if (!gHintMv && xst && !gOver) gHintMv = GE.hint(xst); return gHintMv; }
+  function gUndo() {
+    if (locked || gOver || !gHist.length) return;
+    const h = gHist.pop();
+    xLoadState(h.st); gHalf = h.half; gHintMv = null; xHint = false;
+    gStatus('Your turn'); gBtn(); render();
+    playLines(GMSG.undo, 60);
+  }
+  function gPlayer(sc, mv) {
+    gHist.push({ st: GE.snap(xst), half: gHalf });
+    const mover = xst.pcs[mv.from];
+    gHalf = (mv.cap || mover.t === 'p') ? 0 : gHalf + 1;
+    locked = true; xsel = null; xHint = false; gHintMv = null; steps++;
+    sfx.step();
+    const nst = GE.apply(xst, mv);
+    xAnimate(mv); xst = nst; xSync(); render(); gBtn();
+    after(560, () => { if (mv.cap) sparkles(6, mv.to.split(',').map(Number)); gAfter(sc, 'b'); });
+  }
+  function gAfter(sc, side) {
+    if (CH.isMate(xst, side)) { gEnd(sc, side === 'b' ? 'win' : 'lose'); return; }
+    if (CH.isStale(xst, side) || GE.deadDraw(xst) || gHalf >= 100) { gEnd(sc, 'draw'); return; }
+    if (side === 'b') { gStatus('Thinking...'); after(300, () => gComp(sc)); return; }
+    locked = false; gStatus('Your turn'); gBtn(); render(); armIdle();
+    if (CH.inCheck(xst, 'w')) { sfx.oops(); playLines(GMSG.check, 60); }
+  }
+  function gComp(sc) {
+    const mv = GE.pick(xst, 'b', sc.lvl);
+    if (!mv) { gAfter(sc, 'b'); return; }
+    gHalf = (mv.cap || xst.pcs[mv.from].t === 'p') ? 0 : gHalf + 1;
+    sfx.step();
+    const nst = GE.apply(xst, mv);
+    xAnimate(mv); xst = nst; xSync(); render();
+    after(600, () => { if (mv.cap) sparkles(6, mv.to.split(',').map(Number)); gAfter(sc, 'w'); });
+  }
+  function gEnd(sc, res) {
+    gOver = true; done = true; locked = true; xsel = null; xHint = false;
+    gStatus(res === 'win' ? 'You won!' : res === 'lose' ? 'Good game!' : 'A draw');
+    gBtn(); render();
+    if (res === 'win') { sparkles(18); sfx.star(); cheer(); playLines(GMSG.win, 200); awardCarrot(); finishedL[sc.L] = true; }
+    else playLines(GMSG[res], 200);
+  }
+
+  /* ---------- carrots, stickers, hints, grown-ups ---------- */
+  const badge = (inner, c1, c2) => '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="bg' + c1.slice(1) + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient></defs><circle cx="50" cy="50" r="46" fill="url(#bg' + c1.slice(1) + ')" stroke="#3B2416" stroke-width="4"/><circle cx="50" cy="50" r="38" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2.5" stroke-dasharray="4 5"/>' + inner + '</svg>';
+  const nest = (art) => '<image href="' + art.match(/src="([^"]+)"/)[1] + '" x="22" y="12" width="56" height="70"/>';
+  const gStars = (n) => Array.from({ length: n }, (_, i) => '<g transform="translate(' + (50 + (i - (n - 1) / 2) * 24 - 12) + ' 70) scale(.24)"><path d="M50 14l10 22 24 3-18 16 5 24-21-12-21 12 5-24-18-16 24-3z" fill="#FFC83D" stroke="#3B2416" stroke-width="7" stroke-linejoin="round"/></g>').join('');
+  const STICKER_ART = {
+    board: () => '<g stroke="#3B2416" stroke-width="3">' + [0, 1, 2, 3].map((r) => [0, 1, 2, 3].map((c) => '<rect x="' + (25 + c * 12.5) + '" y="' + (25 + r * 12.5) + '" width="12.5" height="12.5" fill="' + ((r + c) % 2 ? '#9CCB74' : '#F0F7D2') + '"/>').join('')).join('') + '</g>',
+    king: () => nest(WHITE_ART.king), pawn: () => nest(WHITE_ART.pawn), rook: () => nest(WHITE_ART.rook), bishop: () => nest(WHITE_ART.bishop), queen: () => nest(WHITE_ART.queen), knight: () => nest(WHITE_ART.knight),
+    capture: () => nest(BLACK_ART.pawn) + '<path d="M26 26l48 48M74 26L26 74" stroke="#C8372A" stroke-width="9" stroke-linecap="round" opacity=".9"/>',
+    check: () => nest(WHITE_ART.king) + '<path d="M50 6l30 10v22c0 20-14 32-30 38C34 70 20 58 20 38V16z" fill="none" stroke="#C8372A" stroke-width="5"/>',
+    mini: () => '<path d="M32 24h36v16c0 12-8 20-18 20S32 52 32 40z" fill="#FFC83D" stroke="#3B2416" stroke-width="4"/><path d="M32 30h-8c0 12 4 16 10 17M68 30h8c0 12-4 16-10 17" fill="none" stroke="#3B2416" stroke-width="4"/><rect x="42" y="60" width="16" height="8" fill="#FFC83D" stroke="#3B2416" stroke-width="4"/><rect x="34" y="68" width="32" height="8" rx="3" fill="#FFC83D" stroke="#3B2416" stroke-width="4"/>',
+    play: () => '<path d="M24 70L18 34l18 14 14-24 14 24 18-14-6 36z" fill="#FFC83D" stroke="#3B2416" stroke-width="4" stroke-linejoin="round"/><circle cx="18" cy="32" r="5" fill="#FFC83D" stroke="#3B2416" stroke-width="3"/><circle cx="50" cy="20" r="5" fill="#FFC83D" stroke="#3B2416" stroke-width="3"/><circle cx="82" cy="32" r="5" fill="#FFC83D" stroke="#3B2416" stroke-width="3"/>',
+    setup: () => STICKER_ART.board() + nest(WHITE_ART.rook).replace('x="22" y="12"', 'x="30" y="18"'),
+    pawn2: () => nest(WHITE_ART.pawn) + '<path d="M30 20l10 8 10-14 10 14 10-8-4 14H34z" fill="#FFC83D" stroke="#3B2416" stroke-width="3" stroke-linejoin="round"/>',
+    protect: () => nest(WHITE_ART.king) + '<path d="M50 6l30 10v22c0 20-14 32-30 38C34 70 20 58 20 38V16z" fill="#5BA3E8" fill-opacity=".35" stroke="#3B2416" stroke-width="4"/>',
+    mate1: () => nest(WHITE_ART.king) + '<path d="M22 78L78 22M78 78L22 22" stroke="#9B6BE0" stroke-width="7" stroke-linecap="round" opacity=".85"/>',
+    safe: () => nest(WHITE_ART.queen) + '<circle cx="50" cy="50" r="34" fill="none" stroke="#3DB9A0" stroke-width="6"/><path d="M34 52l11 11 21-24" fill="none" stroke="#3DB9A0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>',
+    special: () => nest(WHITE_ART.rook) + '<path d="M18 74q32-34 64 0" fill="none" stroke="#F27D16" stroke-width="6" stroke-linecap="round" stroke-dasharray="3 9"/>',
+    mini2: () => STICKER_ART.mini(),
+    chase: () => nest(WHITE_ART.queen).replace('x="22"', 'x="34"') + nest(BLACK_ART.king).replace('x="22" y="12" width="56" height="70"', 'x="6" y="26" width="42" height="56"'),
+    game1: () => nest(WHITE_ART.pawn) + gStars(1), game2: () => nest(WHITE_ART.knight) + gStars(2), game3: () => nest(WHITE_ART.king) + gStars(3),
+    streak: (n) => '<path d="M50 14l10 22 24 3-18 16 5 24-21-12-21 12 5-24-18-16 24-3z" fill="#FFC83D" stroke="#3B2416" stroke-width="4" stroke-linejoin="round"/><text x="50" y="56" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="22" fill="#3B2416">' + n + '</text><text x="50" y="88" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="14" fill="#3B2416">days</text>',
+    carrot: (n) => '<g transform="translate(26 22) scale(1.2)">' + CARROT.replace('<svg ', '<svg width="40" height="44" ') + '</g><text x="50" y="86" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="20" fill="#3B2416">' + n + '</text>'
+  };
+  const STICKERS = [
+    { id: 'board', name: 'Board Boss', c: ['#C8EBA2', '#6DBE45'] }, { id: 'king', name: 'King Friend', c: ['#FFE08A', '#F2A93B'] },
+    { id: 'pawn', name: 'Pawn Pal', c: ['#FFD2B8', '#F27D16'] }, { id: 'rook', name: 'Rook Rocket', c: ['#C9E4FF', '#5BA3E8'] },
+    { id: 'bishop', name: 'Bishop Buddy', c: ['#E4D2FF', '#9B6BE0'] }, { id: 'queen', name: 'Queen Star', c: ['#FFC9E0', '#E85B9A'] },
+    { id: 'knight', name: 'Knight Jumper', c: ['#C9F2E8', '#3DB9A0'] }, { id: 'capture', name: 'Capture Champ', c: ['#FFD0CC', '#E8574B'] },
+    { id: 'check', name: 'Check Hero', c: ['#FFE08A', '#F27D16'] }, { id: 'mini', name: 'Game Whiz', c: ['#C8EBA2', '#3DB9A0'] },
+    { id: 'play', name: 'Game Star', c: ['#FFE08A', '#E85B9A'] },
+    { id: 'setup', name: 'Board Setter', c: ['#C8EBA2', '#6DBE45'] }, { id: 'pawn2', name: 'Pawn Pro', c: ['#FFD2B8', '#E8574B'] },
+    { id: 'protect', name: 'King Guard', c: ['#C9E4FF', '#5BA3E8'] }, { id: 'mate1', name: 'Checkmate Kid', c: ['#E4D2FF', '#9B6BE0'] },
+    { id: 'safe', name: 'Careful Thinker', c: ['#C9F2E8', '#3DB9A0'] }, { id: 'special', name: 'Trick Master', c: ['#FFE08A', '#F27D16'] },
+    { id: 'mini2', name: 'Puzzle Star', c: ['#FFC9E0', '#E85B9A'] }, { id: 'chase', name: 'King Catcher', c: ['#FFE08A', '#C8372A'] },
+    { id: 's3', name: 'Streak Star', streak: 3, c: ['#FFE08A', '#F27D16'] }, { id: 's7', name: 'Week Hero', streak: 7, c: ['#FFC9E0', '#9B6BE0'] },
+    { id: 'game1', name: 'Easy Winner', win: 1, c: ['#C8EBA2', '#6DBE45'] }, { id: 'game2', name: 'Game Master', win: 1, c: ['#C9E4FF', '#5BA3E8'] }, { id: 'game3', name: 'Chess Champion', win: 1, c: ['#FFE08A', '#E85B9A'] },
+    { id: 'c10', name: 'Carrot Fan', carrots: 10, c: ['#FFD2B8', '#F27D16'] }, { id: 'c30', name: 'Carrot Hero', carrots: 30, c: ['#FFD2B8', '#E8574B'] },
+    { id: 'c60', name: 'Carrot Champion', carrots: 60, c: ['#FFE08A', '#C8372A'] }
+  ];
+  const BKING_ART = () => '<svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="#3B2416"/></svg>';
+  const owned = (st) => !!((st.carrots || st.streak) ? Store.d.stickers[st.id] : finishedL[st.id]);
+  const stickerArt = (st) => badge((st.streak ? STICKER_ART.streak(st.streak) : st.carrots ? STICKER_ART.carrot(st.carrots) : STICKER_ART[st.id]()), st.c[0], st.c[1]);
+  function paintCarrots() {
+    ['#menuCarrots', '#lessonCarrots'].forEach((sel) => { const e = $(sel); if (e) e.innerHTML = CARROT + '<span>' + Store.d.carrots + '</span>'; });
+    const sk = $('#menuStreak'); if (sk) { const live = Store.d.streak.last === todayKey() || Store.d.streak.last === dayBefore(todayKey()) ? Store.d.streak.n : 0; sk.textContent = live ? live + (live === 1 ? ' day' : ' days') : ''; sk.hidden = !live; }
+    const n = $('#stickerCount'); if (n) n.textContent = STICKERS.filter(owned).length + '/' + STICKERS.length;
+  }
+  let rewardQ = [], rewardOpen = false;
+  function queueReward(st) { rewardQ.push(st); setTimeout(nextReward, 3600); }
+  function nextReward() {
+    if (rewardOpen || !rewardQ.length) return;
+    const st = rewardQ.shift();
+    rewardOpen = true;
+    $('#rewardArt').innerHTML = stickerArt(st);
+    $('#rewardName').textContent = st.name;
+    $('#reward').hidden = false;
+    try { sfx.win(); } catch (e) { /* ignore */ }
+    paintCarrots();
+  }
+  $('#rewardOk').addEventListener('click', () => { $('#reward').hidden = true; rewardOpen = false; paintCarrots(); setTimeout(nextReward, 300); });
+  function onLessonDone(id) { const st = STICKERS.find((x) => x.id === id); if (st) queueReward(st); paintCarrots(); }
+  function awardCarrot() {
+    const key = (lessonId === 'daily' ? 'daily' + todayKey() : lessonId) + ':' + idx;
+    if (!lessonId || Store.d.scenes[key]) return;
+    Store.d.scenes[key] = true; Store.d.carrots++;
+    [10, 30, 60].forEach((n) => { if (Store.d.carrots >= n && !Store.d.stickers['c' + n]) { Store.d.stickers['c' + n] = true; queueReward(STICKERS.find((x) => x.id === 'c' + n)); } });
+    Store.save();
+    paintCarrots();
+    const pop = $('#carrotPop');
+    pop.hidden = true; void pop.offsetWidth;
+    pop.innerHTML = CARROT + '+1';
+    pop.hidden = false;
+    setTimeout(() => { pop.hidden = true; }, 1700);
+  }
+  function renderStickers() {
+    $('#stickerGrid').innerHTML = STICKERS.map((st) => '<div class="sticker' + (owned(st) ? '' : ' locked') + '">' + stickerArt(st) + '<span>' + (owned(st) ? st.name : (st.streak ? st.streak + ' days in a row' : st.carrots ? st.carrots + ' carrots' : st.win ? 'Win the game' : 'Finish the lesson')) + '</span></div>').join('');
+  }
+  $('#stickersBtn').addEventListener('click', () => { ensureAudio(); leaveAll(); renderStickers(); show('stickers'); });
+  $('#stickersBack').addEventListener('click', () => { ensureAudio(); showMenu(); });
+
+  /* a quiet moment: say the instruction again and make the right squares bounce */
+  let nudgeT = null;
+  function nudge() { const b = $('#board'); b.classList.add('nudge'); clearTimeout(nudgeT); nudgeT = setTimeout(() => b.classList.remove('nudge'), 5000); }
+  function armIdle() { clearTimeout(idleT); if ($('#lesson').hidden) return; idleT = setTimeout(idleHint, idleN ? 14000 : 9000); }
+  function idleHint() {
+    if ($('#lesson').hidden || !$('#reward').hidden) return;
+    const talking = !!(talkEl && talkEl.classList.contains('talking'));
+    if (talking || locked) { armIdle(); return; }
+    if (idleN >= 3) return;
+    idleN++;
+    if (SCENES[idx].kind[0] === 'x' && !done) { xHint = true; render(); }
+    if (SCENES[idx].kind === 'xgame') { if (!done) playLines([FX('Try the glowing piece!')], 60); armIdle(); return; }
+    if (!$('#nextBtn').disabled) playLines([MP('Press the Next button!')], 60);
+    else {
+      let last = null;
+      for (let i = currentLines.length - 1; i >= 0; i--) if (currentLines[i][0] === 'foxy') { last = currentLines[i]; break; }
+      if (last) playLines([[last[0], last[1]]], 60);
+      nudge();
+    }
+    armIdle();
+  }
+  $('#lesson').addEventListener('pointerdown', () => { idleN = 0; armIdle(); });
+
+  /* grown-ups: what has been finished, and a way to start again */
+  function renderProgress() {
+    const all = FOLDERS.flatMap((f) => f.lessons.filter((l) => l.ready && l.id !== 'daily'));
+    const n = all.filter((l) => finishedL[l.id]).length;
+    $('#progText').textContent = n + ' of ' + all.length + ' lessons finished, ' + Store.d.carrots + ' carrots, ' + STICKERS.filter(owned).length + ' of ' + STICKERS.length + ' stickers. Daily puzzle streak: ' + (Store.d.streak.last === todayKey() || Store.d.streak.last === dayBefore(todayKey()) ? Store.d.streak.n : 0) + ' days.';
+    $('#progList').innerHTML = all.map((l) => '<li>' + (finishedL[l.id] ? '&#10003; ' : '&#9675; ') + l.name + '</li>').join('');
+  }
+  let resetArmed = false, resetT = null;
+  $('#resetBtn').addEventListener('click', () => {
+    const b = $('#resetBtn');
+    if (!resetArmed) { resetArmed = true; b.textContent = 'Tap again to erase everything'; resetT = setTimeout(() => { resetArmed = false; b.textContent = 'Reset progress'; }, 4000); return; }
+    clearTimeout(resetT); resetArmed = false; b.textContent = 'Reset progress';
+    Store.reset(); renderProgress(); paintCarrots();
+  });
+  $('#voicesBtn').addEventListener('click', renderProgress);
+  paintCarrots();
+
+  /* ---------- controls ---------- */
+  $('#voicesBtn').addEventListener('click', () => {
+    ensureAudio();
+    const p = $('#voicePanel'), open = p.hidden;
+    p.hidden = !open;
+    $('#voicesBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) loadVoices();
+  });
+  $('#levelBack').addEventListener('click', () => { ensureAudio(); showMenu(); });
+  $('#lessonsBtn').addEventListener('click', () => { ensureAudio(); openLevel(currentFolder); });
+  $('#nextBtn').addEventListener('click', () => {
+    ensureAudio();
+    if ($('#nextBtn').disabled) return;
+    if (SCENES[idx].kind === 'xgame') { if (gOver) enterScene(idx); else gUndo(); return; }
+    enterScene(idx === SCENES.length - 1 ? 0 : idx + 1);
+  });
+  $('#hearBtn').addEventListener('click', () => {
+    ensureAudio();
+    if (!soundOn) { soundOn = true; paintMute(); }
+    nudge();
+    if (SCENES[idx].kind === 'xgame' && !gOver) { if (!locked) { xHint = true; xsel = null; render(); } playLines([FX('Try the glowing piece!')], 60); return; }
+    playLines(currentLines, 60, hook);
+  });
+  const SPEAKER_ON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+  const SPEAKER_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+  function paintMute() {
+    const m = $('#muteBtn');
+    m.innerHTML = soundOn ? SPEAKER_ON : SPEAKER_OFF;
+    m.setAttribute('aria-pressed', soundOn ? 'false' : 'true');
+    m.setAttribute('aria-label', soundOn ? 'Turn sound off' : 'Turn sound on');
+  }
+  $('#muteBtn').addEventListener('click', () => {
+    ensureAudio();
+    soundOn = !soundOn;
+    paintMute();
+    if (!soundOn) stopSpeech();
+  });
+  paintMute();
+  renderSongs();
+  setPose('foxy', 'front'); setPose('maple', 'front');
+  renderDots(); render();
+  showMenu();
+})();
+</script>
