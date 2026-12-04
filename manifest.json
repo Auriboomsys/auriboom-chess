@@ -1,1526 +1,1526 @@
 {
  "foxy-hi-i-m-foxy": {
-  "file": "audio/foxy-01.mp3",
+  "file": "foxy-01.mp3",
   "who": "foxy",
   "text": "Hi! I'm Foxy."
  },
  "foxy-this-is-the-king-he-moves-one-step-at-a-time": {
-  "file": "audio/foxy-02.mp3",
+  "file": "foxy-02.mp3",
   "who": "foxy",
   "text": "This is the king. He moves one step at a time."
  },
  "foxy-tap-a-glowing-square": {
-  "file": "audio/foxy-03.mp3",
+  "file": "foxy-03.mp3",
   "who": "foxy",
   "text": "Tap a glowing square."
  },
  "foxy-you-found-all-eight-steps": {
-  "file": "audio/foxy-04.mp3",
+  "file": "foxy-04.mp3",
   "who": "foxy",
   "text": "You found all eight steps!"
  },
  "foxy-help-the-king-get-the-carrot": {
-  "file": "audio/foxy-05.mp3",
+  "file": "foxy-05.mp3",
   "who": "foxy",
   "text": "Help the king get the carrot."
  },
  "foxy-now-step-across-the-corner": {
-  "file": "audio/foxy-06.mp3",
+  "file": "foxy-06.mp3",
   "who": "foxy",
   "text": "Now step across the corner!"
  },
  "foxy-a-faraway-carrot-one-step-at-a-time": {
-  "file": "audio/foxy-07.mp3",
+  "file": "foxy-07.mp3",
   "who": "foxy",
   "text": "A faraway carrot! One step at a time."
  },
  "foxy-oops-just-one-little-step": {
-  "file": "audio/foxy-08.mp3",
+  "file": "foxy-08.mp3",
   "who": "foxy",
   "text": "Oops! Just one little step."
  },
  "foxy-tap-a-square-next-to-the-king": {
-  "file": "audio/foxy-09.mp3",
+  "file": "foxy-09.mp3",
   "who": "foxy",
   "text": "Tap a square next to the king."
  },
  "foxy-yum-the-king-took-three-steps-the-shortest-way": {
-  "file": "audio/foxy-10.mp3",
+  "file": "foxy-10.mp3",
   "who": "foxy",
   "text": "Yum! The king took three steps. The shortest way!"
  },
  "foxy-yum-the-king-took-five-steps-the-shortest-way": {
-  "file": "audio/foxy-11.mp3",
+  "file": "foxy-11.mp3",
   "who": "foxy",
   "text": "Yum! The king took five steps. The shortest way!"
  },
  "foxy-yum-thank-you": {
-  "file": "audio/foxy-12.mp3",
+  "file": "foxy-12.mp3",
   "who": "foxy",
   "text": "Yum! Thank you!"
  },
  "foxy-hooray-the-king-takes-one-step-any-way": {
-  "file": "audio/foxy-13.mp3",
+  "file": "foxy-13.mp3",
   "who": "foxy",
   "text": "Hooray! The king takes one step, any way."
  },
  "foxy-hi-friend-welcome-to-auriboom-chess": {
-  "file": "audio/foxy-14.mp3",
+  "file": "foxy-14.mp3",
   "who": "foxy",
   "text": "Hi friend! Welcome to Auriboom Chess!"
  },
  "foxy-pick-a-lesson": {
-  "file": "audio/foxy-15.mp3",
+  "file": "foxy-15.mp3",
   "who": "foxy",
   "text": "Pick a lesson!"
  },
  "foxy-are-you-ready-to-play-chess": {
-  "file": "audio/foxy-16.mp3",
+  "file": "foxy-16.mp3",
   "who": "foxy",
   "text": "Are you ready to play chess?"
  },
  "foxy-i-love-carrots": {
-  "file": "audio/foxy-17.mp3",
+  "file": "foxy-17.mp3",
   "who": "foxy",
   "text": "I love carrots!"
  },
  "foxy-tap-a-level-to-start": {
-  "file": "audio/foxy-18.mp3",
+  "file": "foxy-18.mp3",
   "who": "foxy",
   "text": "Tap a level to start!"
  },
  "foxy-hi-maple-i-m-foxy": {
-  "file": "audio/foxy-19.mp3",
+  "file": "foxy-19.mp3",
   "who": "foxy",
   "text": "Hi Maple! I'm Foxy!"
  },
  "foxy-i-know-the-king-is-my-favorite": {
-  "file": "audio/foxy-20.mp3",
+  "file": "foxy-20.mp3",
   "who": "foxy",
   "text": "I know! The king is my favorite."
  },
  "foxy-yes-i-want-a-carrot": {
-  "file": "audio/foxy-21.mp3",
+  "file": "foxy-21.mp3",
   "who": "foxy",
   "text": "Yes! I want a carrot!"
  },
  "foxy-we-both-will": {
-  "file": "audio/foxy-22.mp3",
+  "file": "foxy-22.mp3",
   "who": "foxy",
   "text": "We both will!"
  },
  "maple-and-i-m-maple": {
-  "file": "audio/maple-01.mp3",
+  "file": "maple-01.mp3",
   "who": "maple",
   "text": "And I'm Maple!"
  },
  "maple-now-press-the-next-button": {
-  "file": "audio/maple-02.mp3",
+  "file": "maple-02.mp3",
   "who": "maple",
   "text": "Now press the Next button!"
  },
  "maple-hello-king-now-press-the-next-button": {
-  "file": "audio/maple-03.mp3",
+  "file": "maple-03.mp3",
   "who": "maple",
   "text": "Hello, king! Now press the Next button!"
  },
  "maple-the-king-will-step-there-find-all-eight": {
-  "file": "audio/maple-04.mp3",
+  "file": "maple-04.mp3",
   "who": "maple",
   "text": "The king will step there! Find all eight!"
  },
  "maple-up": {
-  "file": "audio/maple-05.mp3",
+  "file": "maple-05.mp3",
   "who": "maple",
   "text": "Up!"
  },
  "maple-down": {
-  "file": "audio/maple-06.mp3",
+  "file": "maple-06.mp3",
   "who": "maple",
   "text": "Down!"
  },
  "maple-left": {
-  "file": "audio/maple-07.mp3",
+  "file": "maple-07.mp3",
   "who": "maple",
   "text": "Left!"
  },
  "maple-right": {
-  "file": "audio/maple-08.mp3",
+  "file": "maple-08.mp3",
   "who": "maple",
   "text": "Right!"
  },
  "maple-up-and-left": {
-  "file": "audio/maple-09.mp3",
+  "file": "maple-09.mp3",
   "who": "maple",
   "text": "Up and left!"
  },
  "maple-up-and-right": {
-  "file": "audio/maple-10.mp3",
+  "file": "maple-10.mp3",
   "who": "maple",
   "text": "Up and right!"
  },
  "maple-down-and-left": {
-  "file": "audio/maple-11.mp3",
+  "file": "maple-11.mp3",
   "who": "maple",
   "text": "Down and left!"
  },
  "maple-down-and-right": {
-  "file": "audio/maple-12.mp3",
+  "file": "maple-12.mp3",
   "who": "maple",
   "text": "Down and right!"
  },
  "maple-press-the-next-button": {
-  "file": "audio/maple-13.mp3",
+  "file": "maple-13.mp3",
   "who": "maple",
   "text": "Press the Next button!"
  },
  "maple-tap-a-square-next-to-him": {
-  "file": "audio/maple-14.mp3",
+  "file": "maple-14.mp3",
   "who": "maple",
   "text": "Tap a square next to him!"
  },
  "maple-yay": {
-  "file": "audio/maple-15.mp3",
+  "file": "maple-15.mp3",
   "who": "maple",
   "text": "Yay!"
  },
  "maple-nice-step": {
-  "file": "audio/maple-16.mp3",
+  "file": "maple-16.mp3",
   "who": "maple",
   "text": "Nice step!"
  },
  "maple-great": {
-  "file": "audio/maple-17.mp3",
+  "file": "maple-17.mp3",
   "who": "maple",
   "text": "Great!"
  },
  "maple-you-got-it": {
-  "file": "audio/maple-18.mp3",
+  "file": "maple-18.mp3",
   "who": "maple",
   "text": "You got it!"
  },
  "maple-super": {
-  "file": "audio/maple-19.mp3",
+  "file": "maple-19.mp3",
   "who": "maple",
   "text": "Super!"
  },
  "maple-great-job-press-the-next-button": {
-  "file": "audio/maple-20.mp3",
+  "file": "maple-20.mp3",
   "who": "maple",
   "text": "Great job! Press the Next button!"
  },
  "maple-press-lessons-to-learn-more": {
-  "file": "audio/maple-21.mp3",
+  "file": "maple-21.mp3",
   "who": "maple",
   "text": "Press Lessons to learn more!"
  },
  "maple-tap-the-level-button-to-start": {
-  "file": "audio/maple-22.mp3",
+  "file": "maple-22.mp3",
   "who": "maple",
   "text": "Tap the Level button to start!"
  },
  "maple-let-s-start-with-the-king": {
-  "file": "audio/maple-23.mp3",
+  "file": "maple-23.mp3",
   "who": "maple",
   "text": "Let's start with the king!"
  },
  "maple-hello-i-m-maple": {
-  "file": "audio/maple-24.mp3",
+  "file": "maple-24.mp3",
   "who": "maple",
   "text": "Hello! I'm Maple!"
  },
  "maple-yes-let-s-learn-together": {
-  "file": "audio/maple-25.mp3",
+  "file": "maple-25.mp3",
   "who": "maple",
   "text": "Yes! Let's learn together!"
  },
  "maple-and-i-love-building-dams": {
-  "file": "audio/maple-26.mp3",
+  "file": "maple-26.mp3",
   "who": "maple",
   "text": "And I love building dams!"
  },
  "maple-let-s-go-friend": {
-  "file": "audio/maple-27.mp3",
+  "file": "maple-27.mp3",
   "who": "maple",
   "text": "Let's go, friend!"
  },
  "maple-chess-is-fun": {
-  "file": "audio/maple-28.mp3",
+  "file": "maple-28.mp3",
   "who": "maple",
   "text": "Chess is fun!"
  },
  "maple-foxy-are-you-hungry": {
-  "file": "audio/maple-29.mp3",
+  "file": "maple-29.mp3",
   "who": "maple",
   "text": "Foxy, are you hungry?"
  },
  "maple-i-ll-cheer-for-you": {
-  "file": "audio/maple-30.mp3",
+  "file": "maple-30.mp3",
   "who": "maple",
   "text": "I'll cheer for you!"
  },
  "foxy-this-is-the-chessboard-it-has-sixty-four-squares": {
-  "file": "audio/foxy-23.mp3",
+  "file": "foxy-23.mp3",
   "who": "foxy",
   "text": "This is the chessboard. It has sixty-four squares."
  },
  "foxy-tap-five-squares": {
-  "file": "audio/foxy-24.mp3",
+  "file": "foxy-24.mp3",
   "who": "foxy",
   "text": "Tap five squares!"
  },
  "foxy-great-job-press-the-next-button": {
-  "file": "audio/foxy-25.mp3",
+  "file": "foxy-25.mp3",
   "who": "foxy",
   "text": "Great job! Press the Next button!"
  },
  "foxy-some-squares-are-dark": {
-  "file": "audio/foxy-26.mp3",
+  "file": "foxy-26.mp3",
   "who": "foxy",
   "text": "Some squares are dark."
  },
  "foxy-some-are-light": {
-  "file": "audio/foxy-27.mp3",
+  "file": "foxy-27.mp3",
   "who": "foxy",
   "text": "Some are light."
  },
  "foxy-they-take-turns": {
-  "file": "audio/foxy-28.mp3",
+  "file": "foxy-28.mp3",
   "who": "foxy",
   "text": "They take turns."
  },
  "foxy-a-row-goes-sideways-like-this": {
-  "file": "audio/foxy-29.mp3",
+  "file": "foxy-29.mp3",
   "who": "foxy",
   "text": "A row goes sideways, like this."
  },
  "foxy-every-row-has-a-number": {
-  "file": "audio/foxy-30.mp3",
+  "file": "foxy-30.mp3",
   "who": "foxy",
   "text": "Every row has a number."
  },
  "foxy-a-column-goes-up-and-down-like-this": {
-  "file": "audio/foxy-31.mp3",
+  "file": "foxy-31.mp3",
   "who": "foxy",
   "text": "A column goes up and down, like this."
  },
  "foxy-every-column-has-a-letter": {
-  "file": "audio/foxy-32.mp3",
+  "file": "foxy-32.mp3",
   "who": "foxy",
   "text": "Every column has a letter."
  },
  "foxy-every-square-has-a-name": {
-  "file": "audio/foxy-33.mp3",
+  "file": "foxy-33.mp3",
   "who": "foxy",
   "text": "Every square has a name."
  },
  "foxy-a-letter-then-a-number": {
-  "file": "audio/foxy-34.mp3",
+  "file": "foxy-34.mp3",
   "who": "foxy",
   "text": "A letter, then a number."
  },
  "foxy-this-one-is-e4": {
-  "file": "audio/foxy-35.mp3",
+  "file": "foxy-35.mp3",
   "who": "foxy",
   "text": "This one is E4."
  },
  "foxy-the-board-has-four-corners": {
-  "file": "audio/foxy-36.mp3",
+  "file": "foxy-36.mp3",
   "who": "foxy",
   "text": "The board has four corners."
  },
  "foxy-tap-all-four-corners": {
-  "file": "audio/foxy-37.mp3",
+  "file": "foxy-37.mp3",
   "who": "foxy",
   "text": "Tap all four corners!"
  },
  "foxy-the-bottom-right-corner-is-always-light": {
-  "file": "audio/foxy-38.mp3",
+  "file": "foxy-38.mp3",
   "who": "foxy",
   "text": "The bottom right corner is always light."
  },
  "foxy-hooray-you-know-the-chessboard": {
-  "file": "audio/foxy-39.mp3",
+  "file": "foxy-39.mp3",
   "who": "foxy",
   "text": "Hooray! You know the chessboard!"
  },
  "foxy-rows-go-sideways-columns-go-up-and-down": {
-  "file": "audio/foxy-40.mp3",
+  "file": "foxy-40.mp3",
   "who": "foxy",
   "text": "Rows go sideways. Columns go up and down."
  },
  "foxy-press-lessons-to-learn-the-king": {
-  "file": "audio/foxy-41.mp3",
+  "file": "foxy-41.mp3",
   "who": "foxy",
   "text": "Press Lessons to learn the king!"
  },
  "foxy-yes": {
-  "file": "audio/foxy-42.mp3",
+  "file": "foxy-42.mp3",
   "who": "foxy",
   "text": "Yes!"
  },
  "foxy-great": {
-  "file": "audio/foxy-43.mp3",
+  "file": "foxy-43.mp3",
   "who": "foxy",
   "text": "Great!"
  },
  "foxy-you-got-it": {
-  "file": "audio/foxy-44.mp3",
+  "file": "foxy-44.mp3",
   "who": "foxy",
   "text": "You got it!"
  },
  "foxy-tap-a-dark-square": {
-  "file": "audio/foxy-45.mp3",
+  "file": "foxy-45.mp3",
   "who": "foxy",
   "text": "Tap a dark square."
  },
  "foxy-now-tap-a-light-square": {
-  "file": "audio/foxy-46.mp3",
+  "file": "foxy-46.mp3",
   "who": "foxy",
   "text": "Now tap a light square."
  },
  "foxy-now-a-dark-one": {
-  "file": "audio/foxy-47.mp3",
+  "file": "foxy-47.mp3",
   "who": "foxy",
   "text": "Now a dark one!"
  },
  "foxy-tap-any-square-in-row-three": {
-  "file": "audio/foxy-48.mp3",
+  "file": "foxy-48.mp3",
   "who": "foxy",
   "text": "Tap any square in row three."
  },
  "foxy-now-tap-row-six": {
-  "file": "audio/foxy-49.mp3",
+  "file": "foxy-49.mp3",
   "who": "foxy",
   "text": "Now tap row six."
  },
  "foxy-now-row-one": {
-  "file": "audio/foxy-50.mp3",
+  "file": "foxy-50.mp3",
   "who": "foxy",
   "text": "Now row one."
  },
  "foxy-tap-any-square-in-column-c": {
-  "file": "audio/foxy-51.mp3",
+  "file": "foxy-51.mp3",
   "who": "foxy",
   "text": "Tap any square in column C."
  },
  "foxy-now-column-g": {
-  "file": "audio/foxy-52.mp3",
+  "file": "foxy-52.mp3",
   "who": "foxy",
   "text": "Now column G."
  },
  "foxy-now-column-a": {
-  "file": "audio/foxy-53.mp3",
+  "file": "foxy-53.mp3",
   "who": "foxy",
   "text": "Now column A."
  },
  "foxy-tap-the-square-c3": {
-  "file": "audio/foxy-54.mp3",
+  "file": "foxy-54.mp3",
   "who": "foxy",
   "text": "Tap the square C3."
  },
  "foxy-now-tap-f6": {
-  "file": "audio/foxy-55.mp3",
+  "file": "foxy-55.mp3",
   "who": "foxy",
   "text": "Now tap F6."
  },
  "foxy-now-tap-b7": {
-  "file": "audio/foxy-56.mp3",
+  "file": "foxy-56.mp3",
   "who": "foxy",
   "text": "Now tap B7."
  },
  "foxy-that-one-is-dark-find-a-light-one": {
-  "file": "audio/foxy-57.mp3",
+  "file": "foxy-57.mp3",
   "who": "foxy",
   "text": "That one is dark. Find a light one."
  },
  "foxy-that-one-is-light-find-a-dark-one": {
-  "file": "audio/foxy-58.mp3",
+  "file": "foxy-58.mp3",
   "who": "foxy",
   "text": "That one is light. Find a dark one."
  },
  "foxy-let-s-start-with-the-board": {
-  "file": "audio/foxy-59.mp3",
+  "file": "foxy-59.mp3",
   "who": "foxy",
   "text": "Let's start with the board!"
  },
  "foxy-not-that-row-look-at-the-numbers-on-the-side": {
-  "file": "audio/foxy-60.mp3",
+  "file": "foxy-60.mp3",
   "who": "foxy",
   "text": "Not that row. Look at the numbers on the side."
  },
  "foxy-not-that-column-look-at-the-letters-at-the-bottom": {
-  "file": "audio/foxy-61.mp3",
+  "file": "foxy-61.mp3",
   "who": "foxy",
   "text": "Not that column. Look at the letters at the bottom."
  },
  "foxy-not-quite-find-the-letter-then-the-number": {
-  "file": "audio/foxy-62.mp3",
+  "file": "foxy-62.mp3",
   "who": "foxy",
   "text": "Not quite. Find the letter, then the number."
  },
  "foxy-corners-are-the-very-ends-of-the-board": {
-  "file": "audio/foxy-63.mp3",
+  "file": "foxy-63.mp3",
   "who": "foxy",
   "text": "Corners are the very ends of the board."
  },
  "foxy-this-is-the-pawn": {
-  "file": "audio/foxy-64.mp3",
+  "file": "foxy-64.mp3",
   "who": "foxy",
   "text": "This is the pawn."
  },
  "foxy-he-walks-forward": {
-  "file": "audio/foxy-65.mp3",
+  "file": "foxy-65.mp3",
   "who": "foxy",
   "text": "He walks forward."
  },
  "foxy-the-pawn-takes-one-step-forward": {
-  "file": "audio/foxy-66.mp3",
+  "file": "foxy-66.mp3",
   "who": "foxy",
   "text": "The pawn takes one step forward."
  },
  "foxy-great-the-pawn-walks-forward": {
-  "file": "audio/foxy-67.mp3",
+  "file": "foxy-67.mp3",
   "who": "foxy",
   "text": "Great! The pawn walks forward."
  },
  "foxy-on-his-first-move-a-pawn-can-take-two-steps": {
-  "file": "audio/foxy-68.mp3",
+  "file": "foxy-68.mp3",
   "who": "foxy",
   "text": "On his first move, a pawn can take two steps!"
  },
  "foxy-one-step": {
-  "file": "audio/foxy-69.mp3",
+  "file": "foxy-69.mp3",
   "who": "foxy",
   "text": "One step!"
  },
  "foxy-two-steps": {
-  "file": "audio/foxy-70.mp3",
+  "file": "foxy-70.mp3",
   "who": "foxy",
   "text": "Two steps!"
  },
  "foxy-one-step-or-two-steps-just-the-first-time": {
-  "file": "audio/foxy-71.mp3",
+  "file": "foxy-71.mp3",
   "who": "foxy",
   "text": "One step or two steps. Just the first time!"
  },
  "foxy-look-two-pawns-face-to-face": {
-  "file": "audio/foxy-72.mp3",
+  "file": "foxy-72.mp3",
   "who": "foxy",
   "text": "Look! Two pawns face to face."
  },
  "foxy-a-pawn-cannot-move-if-something-is-in-front": {
-  "file": "audio/foxy-73.mp3",
+  "file": "foxy-73.mp3",
   "who": "foxy",
   "text": "A pawn cannot move if something is in front."
  },
  "foxy-locked-they-cannot-move": {
-  "file": "audio/foxy-74.mp3",
+  "file": "foxy-74.mp3",
   "who": "foxy",
   "text": "Locked! They cannot move."
  },
  "foxy-a-pawn-captures-across-one-step-forward": {
-  "file": "audio/foxy-75.mp3",
+  "file": "foxy-75.mp3",
   "who": "foxy",
   "text": "A pawn captures across, one step forward."
  },
  "foxy-tap-a-glowing-square-to-capture": {
-  "file": "audio/foxy-76.mp3",
+  "file": "foxy-76.mp3",
   "who": "foxy",
   "text": "Tap a glowing square to capture!"
  },
  "foxy-captured": {
-  "file": "audio/foxy-77.mp3",
+  "file": "foxy-77.mp3",
   "who": "foxy",
   "text": "Captured!"
  },
  "foxy-he-is-locked-capture-across": {
-  "file": "audio/foxy-78.mp3",
+  "file": "foxy-78.mp3",
   "who": "foxy",
   "text": "He is locked. Capture across!"
  },
  "foxy-pawns-move-straight-but-capture-across": {
-  "file": "audio/foxy-79.mp3",
+  "file": "foxy-79.mp3",
   "who": "foxy",
   "text": "Pawns move straight, but capture across!"
  },
  "foxy-help-the-pawn-get-the-carrot": {
-  "file": "audio/foxy-80.mp3",
+  "file": "foxy-80.mp3",
   "who": "foxy",
   "text": "Help the pawn get the carrot."
  },
  "foxy-a-faraway-carrot-walk-forward": {
-  "file": "audio/foxy-81.mp3",
+  "file": "foxy-81.mp3",
   "who": "foxy",
   "text": "A faraway carrot! Walk forward."
  },
  "foxy-oops-pawns-only-go-forward": {
-  "file": "audio/foxy-82.mp3",
+  "file": "foxy-82.mp3",
   "who": "foxy",
   "text": "Oops! Pawns only go forward."
  },
  "foxy-hooray-the-pawn-walks-forward": {
-  "file": "audio/foxy-83.mp3",
+  "file": "foxy-83.mp3",
   "who": "foxy",
   "text": "Hooray! The pawn walks forward."
  },
  "foxy-this-is-the-rook": {
-  "file": "audio/foxy-84.mp3",
+  "file": "foxy-84.mp3",
   "who": "foxy",
   "text": "This is the rook."
  },
  "foxy-the-rook-moves-in-straight-lines": {
-  "file": "audio/foxy-85.mp3",
+  "file": "foxy-85.mp3",
   "who": "foxy",
   "text": "The rook moves in straight lines."
  },
  "foxy-rooks-go-up-down-left-and-right": {
-  "file": "audio/foxy-86.mp3",
+  "file": "foxy-86.mp3",
   "who": "foxy",
   "text": "Rooks go up, down, left and right."
  },
  "foxy-you-found-all-four-ways": {
-  "file": "audio/foxy-87.mp3",
+  "file": "foxy-87.mp3",
   "who": "foxy",
   "text": "You found all four ways!"
  },
  "foxy-oops-the-rook-goes-straight": {
-  "file": "audio/foxy-88.mp3",
+  "file": "foxy-88.mp3",
   "who": "foxy",
   "text": "Oops! The rook goes straight."
  },
  "foxy-a-rook-cannot-jump-over-pieces": {
-  "file": "audio/foxy-89.mp3",
+  "file": "foxy-89.mp3",
   "who": "foxy",
   "text": "A rook cannot jump over pieces."
  },
  "foxy-a-rook-can-go-as-far-as-he-wants": {
-  "file": "audio/foxy-90.mp3",
+  "file": "foxy-90.mp3",
   "who": "foxy",
   "text": "A rook can go as far as he wants!"
  },
  "foxy-tap-a-far-corner": {
-  "file": "audio/foxy-91.mp3",
+  "file": "foxy-91.mp3",
   "who": "foxy",
   "text": "Tap a far corner."
  },
  "foxy-all-the-way-in-one-move": {
-  "file": "audio/foxy-92.mp3",
+  "file": "foxy-92.mp3",
   "who": "foxy",
   "text": "All the way in one move!"
  },
  "foxy-blocked-the-rook-stops-before-the-pawn": {
-  "file": "audio/foxy-93.mp3",
+  "file": "foxy-93.mp3",
   "who": "foxy",
   "text": "Blocked! The rook stops before the pawn."
  },
  "foxy-a-rook-captures-by-landing-on-a-piece": {
-  "file": "audio/foxy-94.mp3",
+  "file": "foxy-94.mp3",
   "who": "foxy",
   "text": "A rook captures by landing on a piece."
  },
  "foxy-rooks-capture-straight-ahead": {
-  "file": "audio/foxy-95.mp3",
+  "file": "foxy-95.mp3",
   "who": "foxy",
   "text": "Rooks capture straight ahead!"
  },
  "foxy-help-the-rook-get-the-carrot": {
-  "file": "audio/foxy-96.mp3",
+  "file": "foxy-96.mp3",
   "who": "foxy",
   "text": "Help the rook get the carrot."
  },
  "foxy-careful-pawns-are-in-the-way": {
-  "file": "audio/foxy-97.mp3",
+  "file": "foxy-97.mp3",
   "who": "foxy",
   "text": "Careful! Pawns are in the way."
  },
  "foxy-hooray-the-rook-goes-straight": {
-  "file": "audio/foxy-98.mp3",
+  "file": "foxy-98.mp3",
   "who": "foxy",
   "text": "Hooray! The rook goes straight!"
  },
  "maple-he-looks-like-a-castle": {
-  "file": "audio/maple-31.mp3",
+  "file": "maple-31.mp3",
   "who": "maple",
   "text": "He looks like a castle!"
  },
  "maple-straight-lines-only": {
-  "file": "audio/maple-32.mp3",
+  "file": "maple-32.mp3",
   "who": "maple",
   "text": "Straight lines only!"
  },
  "maple-whoosh": {
-  "file": "audio/maple-33.mp3",
+  "file": "maple-33.mp3",
   "who": "maple",
   "text": "Whoosh!"
  },
  "maple-uh-oh-the-pawn-is-in-the-way": {
-  "file": "audio/maple-34.mp3",
+  "file": "maple-34.mp3",
   "who": "maple",
   "text": "Uh-oh! The pawn is in the way!"
  },
  "maple-let-s-capture-them-all": {
-  "file": "audio/maple-35.mp3",
+  "file": "maple-35.mp3",
   "who": "maple",
   "text": "Let's capture them all!"
  },
  "foxy-this-is-the-bishop": {
-  "file": "audio/foxy-99.mp3",
+  "file": "foxy-99.mp3",
   "who": "foxy",
   "text": "This is the bishop."
  },
  "foxy-the-bishop-moves-in-diagonal-lines": {
-  "file": "audio/foxy-100.mp3",
+  "file": "foxy-100.mp3",
   "who": "foxy",
   "text": "The bishop moves in diagonal lines."
  },
  "foxy-bishops-slide-corner-to-corner": {
-  "file": "audio/foxy-101.mp3",
+  "file": "foxy-101.mp3",
   "who": "foxy",
   "text": "Bishops slide corner to corner."
  },
  "foxy-you-found-all-four-diagonals": {
-  "file": "audio/foxy-102.mp3",
+  "file": "foxy-102.mp3",
   "who": "foxy",
   "text": "You found all four diagonals!"
  },
  "foxy-a-bishop-cannot-jump-over-pieces": {
-  "file": "audio/foxy-103.mp3",
+  "file": "foxy-103.mp3",
   "who": "foxy",
   "text": "A bishop cannot jump over pieces."
  },
  "foxy-blocked-the-bishop-stops-before-the-pawn": {
-  "file": "audio/foxy-104.mp3",
+  "file": "foxy-104.mp3",
   "who": "foxy",
   "text": "Blocked! The bishop stops before the pawn."
  },
  "foxy-a-bishop-captures-by-landing-on-a-piece": {
-  "file": "audio/foxy-105.mp3",
+  "file": "foxy-105.mp3",
   "who": "foxy",
   "text": "A bishop captures by landing on a piece."
  },
  "foxy-bishops-capture-on-the-diagonal": {
-  "file": "audio/foxy-106.mp3",
+  "file": "foxy-106.mp3",
   "who": "foxy",
   "text": "Bishops capture on the diagonal!"
  },
  "foxy-help-the-bishop-get-the-carrot": {
-  "file": "audio/foxy-107.mp3",
+  "file": "foxy-107.mp3",
   "who": "foxy",
   "text": "Help the bishop get the carrot."
  },
  "foxy-hooray-the-bishop-goes-diagonally": {
-  "file": "audio/foxy-108.mp3",
+  "file": "foxy-108.mp3",
   "who": "foxy",
   "text": "Hooray! The bishop goes diagonally!"
  },
  "foxy-oops-the-bishop-goes-diagonally": {
-  "file": "audio/foxy-109.mp3",
+  "file": "foxy-109.mp3",
   "who": "foxy",
   "text": "Oops! The bishop goes diagonally."
  },
  "foxy-this-is-the-queen": {
-  "file": "audio/foxy-110.mp3",
+  "file": "foxy-110.mp3",
   "who": "foxy",
   "text": "This is the queen."
  },
  "foxy-the-queen-is-the-strongest-piece": {
-  "file": "audio/foxy-111.mp3",
+  "file": "foxy-111.mp3",
   "who": "foxy",
   "text": "The queen is the strongest piece!"
  },
  "foxy-the-queen-moves-like-a-rook-and-a-bishop-together": {
-  "file": "audio/foxy-112.mp3",
+  "file": "foxy-112.mp3",
   "who": "foxy",
   "text": "The queen moves like a rook and a bishop together!"
  },
  "foxy-you-found-all-eight-ways": {
-  "file": "audio/foxy-113.mp3",
+  "file": "foxy-113.mp3",
   "who": "foxy",
   "text": "You found all eight ways!"
  },
  "foxy-the-queen-can-capture-in-any-direction": {
-  "file": "audio/foxy-114.mp3",
+  "file": "foxy-114.mp3",
   "who": "foxy",
   "text": "The queen can capture in any direction!"
  },
  "foxy-queens-capture-in-every-direction": {
-  "file": "audio/foxy-115.mp3",
+  "file": "foxy-115.mp3",
   "who": "foxy",
   "text": "Queens capture in every direction!"
  },
  "foxy-help-the-queen-get-the-carrot": {
-  "file": "audio/foxy-116.mp3",
+  "file": "foxy-116.mp3",
   "who": "foxy",
   "text": "Help the queen get the carrot."
  },
  "foxy-hooray-the-queen-goes-everywhere": {
-  "file": "audio/foxy-117.mp3",
+  "file": "foxy-117.mp3",
   "who": "foxy",
   "text": "Hooray! The queen goes everywhere!"
  },
  "foxy-oops-the-queen-cannot-go-there": {
-  "file": "audio/foxy-118.mp3",
+  "file": "foxy-118.mp3",
   "who": "foxy",
   "text": "Oops! The queen cannot go there."
  },
  "foxy-a-queen-cannot-jump-over-pieces": {
-  "file": "audio/foxy-119.mp3",
+  "file": "foxy-119.mp3",
   "who": "foxy",
   "text": "A queen cannot jump over pieces."
  },
  "foxy-this-is-the-knight": {
-  "file": "audio/foxy-120.mp3",
+  "file": "foxy-120.mp3",
   "who": "foxy",
   "text": "This is the knight."
  },
  "foxy-the-knight-jumps-in-an-l-shape": {
-  "file": "audio/foxy-121.mp3",
+  "file": "foxy-121.mp3",
   "who": "foxy",
   "text": "The knight jumps in an L shape."
  },
  "foxy-two-steps-then-one-step-to-the-side": {
-  "file": "audio/foxy-122.mp3",
+  "file": "foxy-122.mp3",
   "who": "foxy",
   "text": "Two steps, then one step to the side."
  },
  "foxy-that-is-the-knight-s-l-shape": {
-  "file": "audio/foxy-123.mp3",
+  "file": "foxy-123.mp3",
   "who": "foxy",
   "text": "That is the knight's L shape!"
  },
  "foxy-look-pawns-all-around-the-knight": {
-  "file": "audio/foxy-124.mp3",
+  "file": "foxy-124.mp3",
   "who": "foxy",
   "text": "Look! Pawns all around the knight."
  },
  "foxy-the-knight-can-jump-over-pieces": {
-  "file": "audio/foxy-125.mp3",
+  "file": "foxy-125.mp3",
   "who": "foxy",
   "text": "The knight can jump over pieces!"
  },
  "foxy-jumped-right-over-them": {
-  "file": "audio/foxy-126.mp3",
+  "file": "foxy-126.mp3",
   "who": "foxy",
   "text": "Jumped right over them!"
  },
  "foxy-a-knight-captures-by-landing-on-a-piece": {
-  "file": "audio/foxy-127.mp3",
+  "file": "foxy-127.mp3",
   "who": "foxy",
   "text": "A knight captures by landing on a piece."
  },
  "foxy-knights-capture-where-they-land": {
-  "file": "audio/foxy-128.mp3",
+  "file": "foxy-128.mp3",
   "who": "foxy",
   "text": "Knights capture where they land!"
  },
  "foxy-help-the-knight-get-the-carrot": {
-  "file": "audio/foxy-129.mp3",
+  "file": "foxy-129.mp3",
   "who": "foxy",
   "text": "Help the knight get the carrot."
  },
  "foxy-jump-over-the-pawns": {
-  "file": "audio/foxy-130.mp3",
+  "file": "foxy-130.mp3",
   "who": "foxy",
   "text": "Jump over the pawns!"
  },
  "foxy-hooray-the-knight-jumps-in-an-l": {
-  "file": "audio/foxy-131.mp3",
+  "file": "foxy-131.mp3",
   "who": "foxy",
   "text": "Hooray! The knight jumps in an L!"
  },
  "foxy-oops-the-knight-moves-in-an-l": {
-  "file": "audio/foxy-132.mp3",
+  "file": "foxy-132.mp3",
   "who": "foxy",
   "text": "Oops! The knight moves in an L."
  },
  "foxy-now-let-s-learn-to-capture": {
-  "file": "audio/foxy-133.mp3",
+  "file": "foxy-133.mp3",
   "who": "foxy",
   "text": "Now let's learn to capture!"
  },
  "foxy-land-on-a-piece-to-take-it": {
-  "file": "audio/foxy-134.mp3",
+  "file": "foxy-134.mp3",
   "who": "foxy",
   "text": "Land on a piece to take it."
  },
  "foxy-capture-with-the-rook": {
-  "file": "audio/foxy-135.mp3",
+  "file": "foxy-135.mp3",
   "who": "foxy",
   "text": "Capture with the rook!"
  },
  "foxy-great-capturing": {
-  "file": "audio/foxy-136.mp3",
+  "file": "foxy-136.mp3",
   "who": "foxy",
   "text": "Great capturing!"
  },
  "foxy-capture-with-the-bishop": {
-  "file": "audio/foxy-137.mp3",
+  "file": "foxy-137.mp3",
   "who": "foxy",
   "text": "Capture with the bishop!"
  },
  "foxy-capture-with-the-knight": {
-  "file": "audio/foxy-138.mp3",
+  "file": "foxy-138.mp3",
   "who": "foxy",
   "text": "Capture with the knight!"
  },
  "foxy-capture-with-the-queen": {
-  "file": "audio/foxy-139.mp3",
+  "file": "foxy-139.mp3",
   "who": "foxy",
   "text": "Capture with the queen!"
  },
  "foxy-pawns-are-in-the-way-capture-them": {
-  "file": "audio/foxy-140.mp3",
+  "file": "foxy-140.mp3",
   "who": "foxy",
   "text": "Pawns are in the way. Capture them!"
  },
  "foxy-hooray-you-are-a-capturing-champion": {
-  "file": "audio/foxy-141.mp3",
+  "file": "foxy-141.mp3",
   "who": "foxy",
   "text": "Hooray! You are a capturing champion!"
  },
  "foxy-this-is-the-king-again": {
-  "file": "audio/foxy-142.mp3",
+  "file": "foxy-142.mp3",
   "who": "foxy",
   "text": "This is the king again."
  },
  "foxy-a-piece-that-can-capture-the-king-is-giving-check": {
-  "file": "audio/foxy-143.mp3",
+  "file": "foxy-143.mp3",
   "who": "foxy",
   "text": "A piece that can capture the king is giving check!"
  },
  "foxy-the-rook-is-giving-check": {
-  "file": "audio/foxy-144.mp3",
+  "file": "foxy-144.mp3",
   "who": "foxy",
   "text": "The rook is giving check!"
  },
  "foxy-move-the-king-to-a-safe-square": {
-  "file": "audio/foxy-145.mp3",
+  "file": "foxy-145.mp3",
   "who": "foxy",
   "text": "Move the king to a safe square."
  },
  "foxy-the-king-got-away-from-check": {
-  "file": "audio/foxy-146.mp3",
+  "file": "foxy-146.mp3",
   "who": "foxy",
   "text": "The king got away from check!"
  },
  "foxy-the-bishop-is-giving-check": {
-  "file": "audio/foxy-147.mp3",
+  "file": "foxy-147.mp3",
   "who": "foxy",
   "text": "The bishop is giving check!"
  },
  "foxy-the-knight-is-giving-check": {
-  "file": "audio/foxy-148.mp3",
+  "file": "foxy-148.mp3",
   "who": "foxy",
   "text": "The knight is giving check!"
  },
  "foxy-sometimes-the-king-cannot-get-away": {
-  "file": "audio/foxy-149.mp3",
+  "file": "foxy-149.mp3",
   "who": "foxy",
   "text": "Sometimes the king cannot get away."
  },
  "foxy-tap-each-glowing-square-to-see": {
-  "file": "audio/foxy-150.mp3",
+  "file": "foxy-150.mp3",
   "who": "foxy",
   "text": "Tap each glowing square to see."
  },
  "foxy-checkmate-the-king-cannot-escape": {
-  "file": "audio/foxy-151.mp3",
+  "file": "foxy-151.mp3",
   "who": "foxy",
   "text": "Checkmate! The king cannot escape."
  },
  "foxy-hooray-now-you-know-check-and-checkmate": {
-  "file": "audio/foxy-152.mp3",
+  "file": "foxy-152.mp3",
   "who": "foxy",
   "text": "Hooray! Now you know check and checkmate!"
  },
  "foxy-oops-the-rook-can-capture-you-there": {
-  "file": "audio/foxy-153.mp3",
+  "file": "foxy-153.mp3",
   "who": "foxy",
   "text": "Oops! The rook can capture you there."
  },
  "foxy-oops-the-bishop-can-capture-you-there": {
-  "file": "audio/foxy-154.mp3",
+  "file": "foxy-154.mp3",
   "who": "foxy",
   "text": "Oops! The bishop can capture you there."
  },
  "foxy-oops-the-knight-can-capture-you-there": {
-  "file": "audio/foxy-155.mp3",
+  "file": "foxy-155.mp3",
   "who": "foxy",
   "text": "Oops! The knight can capture you there."
  },
  "foxy-not-safe-a-rook-can-capture-there": {
-  "file": "audio/foxy-156.mp3",
+  "file": "foxy-156.mp3",
   "who": "foxy",
   "text": "Not safe! A rook can capture there."
  },
  "foxy-time-for-mini-games": {
-  "file": "audio/foxy-157.mp3",
+  "file": "foxy-157.mp3",
   "who": "foxy",
   "text": "Time for mini games!"
  },
  "foxy-pawn-patrol-capture-all-the-pawns": {
-  "file": "audio/foxy-158.mp3",
+  "file": "foxy-158.mp3",
   "who": "foxy",
   "text": "Pawn Patrol! Capture all the pawns."
  },
  "foxy-you-captured-them-all": {
-  "file": "audio/foxy-159.mp3",
+  "file": "foxy-159.mp3",
   "who": "foxy",
   "text": "You captured them all!"
  },
  "foxy-hooray-you-are-a-chess-star": {
-  "file": "audio/foxy-160.mp3",
+  "file": "foxy-160.mp3",
   "who": "foxy",
   "text": "Hooray! You are a chess star!"
  },
  "maple-he-wears-a-pointy-hat": {
-  "file": "audio/maple-36.mp3",
+  "file": "maple-36.mp3",
   "who": "maple",
   "text": "He wears a pointy hat!"
  },
  "maple-diagonal-lines-only": {
-  "file": "audio/maple-37.mp3",
+  "file": "maple-37.mp3",
   "who": "maple",
   "text": "Diagonal lines only!"
  },
  "maple-she-wears-a-pretty-crown": {
-  "file": "audio/maple-38.mp3",
+  "file": "maple-38.mp3",
   "who": "maple",
   "text": "She wears a pretty crown!"
  },
  "maple-straight-and-diagonal": {
-  "file": "audio/maple-39.mp3",
+  "file": "maple-39.mp3",
   "who": "maple",
   "text": "Straight and diagonal!"
  },
  "maple-he-looks-like-a-horse": {
-  "file": "audio/maple-40.mp3",
+  "file": "maple-40.mp3",
   "who": "maple",
   "text": "He looks like a horse!"
  },
  "maple-like-the-letter-l": {
-  "file": "audio/maple-41.mp3",
+  "file": "maple-41.mp3",
   "who": "maple",
   "text": "Like the letter L!"
  },
  "maple-he-is-stuck": {
-  "file": "audio/maple-42.mp3",
+  "file": "maple-42.mp3",
   "who": "maple",
   "text": "He is stuck!"
  },
  "maple-boing": {
-  "file": "audio/maple-43.mp3",
+  "file": "maple-43.mp3",
   "who": "maple",
   "text": "Boing!"
  },
  "maple-capturing-means-taking-a-piece": {
-  "file": "audio/maple-44.mp3",
+  "file": "maple-44.mp3",
   "who": "maple",
   "text": "Capturing means taking a piece!"
  },
  "maple-the-king-is-the-most-important-piece": {
-  "file": "audio/maple-45.mp3",
+  "file": "maple-45.mp3",
   "who": "maple",
   "text": "The king is the most important piece!"
  },
  "maple-check": {
-  "file": "audio/maple-46.mp3",
+  "file": "maple-46.mp3",
   "who": "maple",
   "text": "Check!"
  },
  "maple-checkmate-means-the-game-is-over": {
-  "file": "audio/maple-47.mp3",
+  "file": "maple-47.mp3",
   "who": "maple",
   "text": "Checkmate means the game is over!"
  },
  "maple-let-s-play-with-all-the-pieces": {
-  "file": "audio/maple-48.mp3",
+  "file": "maple-48.mp3",
   "who": "maple",
   "text": "Let's play with all the pieces!"
  },
  "maple-capture-them-before-they-get-to-the-bottom": {
-  "file": "audio/maple-49.mp3",
+  "file": "maple-49.mp3",
   "who": "maple",
   "text": "Capture them before they get to the bottom!"
  },
  "foxy-play-time": {
-  "file": "audio/foxy-161.mp3",
+  "file": "foxy-161.mp3",
   "who": "foxy",
   "text": "Play time!"
  },
  "foxy-little-pawns-want-to-run-home": {
-  "file": "audio/foxy-162.mp3",
+  "file": "foxy-162.mp3",
   "who": "foxy",
   "text": "Little pawns want to run home."
  },
  "foxy-capture-all-the-pawns-with-the-rook": {
-  "file": "audio/foxy-163.mp3",
+  "file": "foxy-163.mp3",
   "who": "foxy",
   "text": "Capture all the pawns with the rook!"
  },
  "foxy-capture-all-the-pawns-with-the-queen": {
-  "file": "audio/foxy-164.mp3",
+  "file": "foxy-164.mp3",
   "who": "foxy",
   "text": "Capture all the pawns with the queen!"
  },
  "foxy-capture-all-the-pawns-with-the-knight": {
-  "file": "audio/foxy-165.mp3",
+  "file": "foxy-165.mp3",
   "who": "foxy",
   "text": "Capture all the pawns with the knight!"
  },
  "foxy-hooray-you-played-your-first-game": {
-  "file": "audio/foxy-166.mp3",
+  "file": "foxy-166.mp3",
   "who": "foxy",
   "text": "Hooray! You played your first game!"
  },
  "foxy-time-to-set-up-the-board": {
-  "file": "audio/foxy-167.mp3",
+  "file": "foxy-167.mp3",
   "who": "foxy",
   "text": "Time to set up the board!"
  },
  "foxy-tap-the-glowing-squares": {
-  "file": "audio/foxy-168.mp3",
+  "file": "foxy-168.mp3",
   "who": "foxy",
   "text": "Tap the glowing squares."
  },
  "foxy-the-other-side-copies-you": {
-  "file": "audio/foxy-169.mp3",
+  "file": "foxy-169.mp3",
   "who": "foxy",
   "text": "The other side copies you!"
  },
  "foxy-rooks-go-in-the-corners": {
-  "file": "audio/foxy-170.mp3",
+  "file": "foxy-170.mp3",
   "who": "foxy",
   "text": "Rooks go in the corners."
  },
  "foxy-rooks-live-in-the-corners": {
-  "file": "audio/foxy-171.mp3",
+  "file": "foxy-171.mp3",
   "who": "foxy",
   "text": "Rooks live in the corners."
  },
  "foxy-knights-stand-next-to-the-rooks": {
-  "file": "audio/foxy-172.mp3",
+  "file": "foxy-172.mp3",
   "who": "foxy",
   "text": "Knights stand next to the rooks."
  },
  "foxy-bishops-stand-next-to-the-knights": {
-  "file": "audio/foxy-173.mp3",
+  "file": "foxy-173.mp3",
   "who": "foxy",
   "text": "Bishops stand next to the knights."
  },
  "foxy-the-queen-goes-on-her-own-color": {
-  "file": "audio/foxy-174.mp3",
+  "file": "foxy-174.mp3",
   "who": "foxy",
   "text": "The queen goes on her own color."
  },
  "foxy-the-king-stands-next-to-the-queen": {
-  "file": "audio/foxy-175.mp3",
+  "file": "foxy-175.mp3",
   "who": "foxy",
   "text": "The king stands next to the queen."
  },
  "foxy-pawns-stand-in-front-tap-all-eight": {
-  "file": "audio/foxy-176.mp3",
+  "file": "foxy-176.mp3",
   "who": "foxy",
   "text": "Pawns stand in front. Tap all eight!"
  },
  "foxy-pawns-stand-in-front": {
-  "file": "audio/foxy-177.mp3",
+  "file": "foxy-177.mp3",
   "who": "foxy",
   "text": "Pawns stand in front."
  },
  "foxy-hooray-you-can-set-up-the-board": {
-  "file": "audio/foxy-178.mp3",
+  "file": "foxy-178.mp3",
   "who": "foxy",
   "text": "Hooray! You can set up the board!"
  },
  "foxy-pawns-know-some-tricks": {
-  "file": "audio/foxy-179.mp3",
+  "file": "foxy-179.mp3",
   "who": "foxy",
   "text": "Pawns know some tricks."
  },
  "foxy-tap-the-pawn-then-tap-two-squares-ahead": {
-  "file": "audio/foxy-180.mp3",
+  "file": "foxy-180.mp3",
   "who": "foxy",
   "text": "Tap the pawn, then tap two squares ahead."
  },
  "foxy-try-the-two-steps": {
-  "file": "audio/foxy-181.mp3",
+  "file": "foxy-181.mp3",
   "who": "foxy",
   "text": "Try the two steps!"
  },
  "foxy-capture-a-pawn": {
-  "file": "audio/foxy-182.mp3",
+  "file": "foxy-182.mp3",
   "who": "foxy",
   "text": "Capture a pawn!"
  },
  "foxy-walk-to-the-very-top": {
-  "file": "audio/foxy-183.mp3",
+  "file": "foxy-183.mp3",
   "who": "foxy",
   "text": "Walk to the very top!"
  },
  "foxy-the-pawn-became-a-queen": {
-  "file": "audio/foxy-184.mp3",
+  "file": "foxy-184.mp3",
   "who": "foxy",
   "text": "The pawn became a queen!"
  },
  "foxy-hooray-now-you-know-the-pawn-tricks": {
-  "file": "audio/foxy-185.mp3",
+  "file": "foxy-185.mp3",
   "who": "foxy",
   "text": "Hooray! Now you know the pawn tricks!"
  },
  "foxy-the-king-must-get-out-of-check": {
-  "file": "audio/foxy-186.mp3",
+  "file": "foxy-186.mp3",
   "who": "foxy",
   "text": "The king must get out of check."
  },
  "foxy-way-one-move-the-king-away": {
-  "file": "audio/foxy-187.mp3",
+  "file": "foxy-187.mp3",
   "who": "foxy",
   "text": "Way one: move the king away."
  },
  "foxy-tap-the-king-then-tap-a-safe-square": {
-  "file": "audio/foxy-188.mp3",
+  "file": "foxy-188.mp3",
   "who": "foxy",
   "text": "Tap the king, then tap a safe square."
  },
  "foxy-way-two-block-the-check": {
-  "file": "audio/foxy-189.mp3",
+  "file": "foxy-189.mp3",
   "who": "foxy",
   "text": "Way two: block the check."
  },
  "foxy-put-a-piece-in-the-way": {
-  "file": "audio/foxy-190.mp3",
+  "file": "foxy-190.mp3",
   "who": "foxy",
   "text": "Put a piece in the way!"
  },
  "foxy-blocked-the-king-is-safe": {
-  "file": "audio/foxy-191.mp3",
+  "file": "foxy-191.mp3",
   "who": "foxy",
   "text": "Blocked! The king is safe."
  },
  "foxy-way-three-capture-the-piece-that-gives-check": {
-  "file": "audio/foxy-192.mp3",
+  "file": "foxy-192.mp3",
   "who": "foxy",
   "text": "Way three: capture the piece that gives check!"
  },
  "foxy-tap-your-rook-then-capture": {
-  "file": "audio/foxy-193.mp3",
+  "file": "foxy-193.mp3",
   "who": "foxy",
   "text": "Tap your rook, then capture!"
  },
  "foxy-the-king-is-safe": {
-  "file": "audio/foxy-194.mp3",
+  "file": "foxy-194.mp3",
   "who": "foxy",
   "text": "The king is safe."
  },
  "foxy-hooray-you-can-protect-the-king": {
-  "file": "audio/foxy-195.mp3",
+  "file": "foxy-195.mp3",
   "who": "foxy",
   "text": "Hooray! You can protect the king!"
  },
  "foxy-can-you-find-checkmate-in-one-move": {
-  "file": "audio/foxy-196.mp3",
+  "file": "foxy-196.mp3",
   "who": "foxy",
   "text": "Can you find checkmate in one move?"
  },
  "foxy-find-checkmate-in-one-move": {
-  "file": "audio/foxy-197.mp3",
+  "file": "foxy-197.mp3",
   "who": "foxy",
   "text": "Find checkmate in one move!"
  },
  "foxy-not-yet-look-for-a-check-the-king-cannot-escape": {
-  "file": "audio/foxy-198.mp3",
+  "file": "foxy-198.mp3",
   "who": "foxy",
   "text": "Not yet. Look for a check the king cannot escape."
  },
  "foxy-hooray-you-can-find-checkmate": {
-  "file": "audio/foxy-199.mp3",
+  "file": "foxy-199.mp3",
   "who": "foxy",
   "text": "Hooray! You can find checkmate!"
  },
  "foxy-some-pieces-are-guarded": {
-  "file": "audio/foxy-200.mp3",
+  "file": "foxy-200.mp3",
   "who": "foxy",
   "text": "Some pieces are guarded."
  },
  "foxy-if-you-capture-a-guarded-piece-you-lose-yours": {
-  "file": "audio/foxy-201.mp3",
+  "file": "foxy-201.mp3",
   "who": "foxy",
   "text": "If you capture a guarded piece, you lose yours!"
  },
  "foxy-capture-the-piece-that-is-not-guarded": {
-  "file": "audio/foxy-202.mp3",
+  "file": "foxy-202.mp3",
   "who": "foxy",
   "text": "Capture the piece that is not guarded!"
  },
  "foxy-yes-nobody-can-take-back": {
-  "file": "audio/foxy-203.mp3",
+  "file": "foxy-203.mp3",
   "who": "foxy",
   "text": "Yes! Nobody can take back!"
  },
  "foxy-oh-no-he-was-guarded-try-again": {
-  "file": "audio/foxy-204.mp3",
+  "file": "foxy-204.mp3",
   "who": "foxy",
   "text": "Oh no! He was guarded! Try again."
  },
  "foxy-hooray-you-think-before-you-capture": {
-  "file": "audio/foxy-205.mp3",
+  "file": "foxy-205.mp3",
   "who": "foxy",
   "text": "Hooray! You think before you capture!"
  },
  "foxy-two-special-moves": {
-  "file": "audio/foxy-206.mp3",
+  "file": "foxy-206.mp3",
   "who": "foxy",
   "text": "Two special moves!"
  },
  "foxy-castling-the-king-takes-two-steps-toward-the-rook": {
-  "file": "audio/foxy-207.mp3",
+  "file": "foxy-207.mp3",
   "who": "foxy",
   "text": "Castling! The king takes two steps toward the rook."
  },
  "foxy-then-the-rook-jumps-over-him": {
-  "file": "audio/foxy-208.mp3",
+  "file": "foxy-208.mp3",
   "who": "foxy",
   "text": "Then the rook jumps over him!"
  },
  "foxy-tap-the-king-then-tap-two-steps-right": {
-  "file": "audio/foxy-209.mp3",
+  "file": "foxy-209.mp3",
   "who": "foxy",
   "text": "Tap the king, then tap two steps right."
  },
  "foxy-castling-the-king-is-safe": {
-  "file": "audio/foxy-210.mp3",
+  "file": "foxy-210.mp3",
   "who": "foxy",
   "text": "Castling! The king is safe."
  },
  "foxy-try-two-steps-toward-the-rook": {
-  "file": "audio/foxy-211.mp3",
+  "file": "foxy-211.mp3",
   "who": "foxy",
   "text": "Try two steps toward the rook!"
  },
  "foxy-look-the-black-pawn-takes-two-steps": {
-  "file": "audio/foxy-212.mp3",
+  "file": "foxy-212.mp3",
   "who": "foxy",
   "text": "Look! The black pawn takes two steps."
  },
  "foxy-capture-him-as-he-passes-that-is-en-passant": {
-  "file": "audio/foxy-213.mp3",
+  "file": "foxy-213.mp3",
   "who": "foxy",
   "text": "Capture him as he passes. That is en passant!"
  },
  "foxy-tap-your-pawn-then-capture-across": {
-  "file": "audio/foxy-214.mp3",
+  "file": "foxy-214.mp3",
   "who": "foxy",
   "text": "Tap your pawn, then capture across."
  },
  "foxy-en-passant-you-captured-him": {
-  "file": "audio/foxy-215.mp3",
+  "file": "foxy-215.mp3",
   "who": "foxy",
   "text": "En passant! You captured him!"
  },
  "foxy-try-capturing-across": {
-  "file": "audio/foxy-216.mp3",
+  "file": "foxy-216.mp3",
   "who": "foxy",
   "text": "Try capturing across!"
  },
  "foxy-hooray-you-know-the-special-moves": {
-  "file": "audio/foxy-217.mp3",
+  "file": "foxy-217.mp3",
   "who": "foxy",
   "text": "Hooray! You know the special moves!"
  },
  "foxy-mini-games-again": {
-  "file": "audio/foxy-218.mp3",
+  "file": "foxy-218.mp3",
   "who": "foxy",
   "text": "Mini games again!"
  },
  "foxy-get-the-king-out-of-check": {
-  "file": "audio/foxy-219.mp3",
+  "file": "foxy-219.mp3",
   "who": "foxy",
   "text": "Get the king out of check!"
  },
  "foxy-hooray-you-are-a-puzzle-star": {
-  "file": "audio/foxy-220.mp3",
+  "file": "foxy-220.mp3",
   "who": "foxy",
   "text": "Hooray! You are a puzzle star!"
  },
  "foxy-now-catch-the-lonely-king": {
-  "file": "audio/foxy-221.mp3",
+  "file": "foxy-221.mp3",
   "who": "foxy",
   "text": "Now catch the lonely king!"
  },
  "foxy-trap-him-so-he-cannot-move": {
-  "file": "audio/foxy-222.mp3",
+  "file": "foxy-222.mp3",
   "who": "foxy",
   "text": "Trap him so he cannot move!"
  },
  "foxy-catch-the-king-with-checkmate": {
-  "file": "audio/foxy-223.mp3",
+  "file": "foxy-223.mp3",
   "who": "foxy",
   "text": "Catch the king with checkmate!"
  },
  "foxy-tap-a-piece-then-tap-a-square": {
-  "file": "audio/foxy-224.mp3",
+  "file": "foxy-224.mp3",
   "who": "foxy",
   "text": "Tap a piece, then tap a square."
  },
  "foxy-catch-the-king-again": {
-  "file": "audio/foxy-225.mp3",
+  "file": "foxy-225.mp3",
   "who": "foxy",
   "text": "Catch the king again!"
  },
  "foxy-one-more-time-catch-the-king": {
-  "file": "audio/foxy-226.mp3",
+  "file": "foxy-226.mp3",
   "who": "foxy",
   "text": "One more time. Catch the king!"
  },
  "foxy-hooray-you-caught-the-king": {
-  "file": "audio/foxy-227.mp3",
+  "file": "foxy-227.mp3",
   "who": "foxy",
   "text": "Hooray! You caught the king!"
  },
  "foxy-that-piece-cannot-move-now": {
-  "file": "audio/foxy-228.mp3",
+  "file": "foxy-228.mp3",
   "who": "foxy",
   "text": "That piece cannot move now."
  },
  "foxy-tap-a-piece-first": {
-  "file": "audio/foxy-229.mp3",
+  "file": "foxy-229.mp3",
   "who": "foxy",
   "text": "Tap a piece first!"
  },
  "foxy-that-leaves-your-king-in-check": {
-  "file": "audio/foxy-230.mp3",
+  "file": "foxy-230.mp3",
   "who": "foxy",
   "text": "That leaves your king in check!"
  },
  "foxy-that-piece-cannot-go-there": {
-  "file": "audio/foxy-231.mp3",
+  "file": "foxy-231.mp3",
   "who": "foxy",
   "text": "That piece cannot go there."
  },
  "foxy-careful-the-king-cannot-move-that-is-a-draw": {
-  "file": "audio/foxy-232.mp3",
+  "file": "foxy-232.mp3",
   "who": "foxy",
   "text": "Careful! The king cannot move. That is a draw."
  },
  "foxy-careful-the-king-would-take-the-queen": {
-  "file": "audio/foxy-233.mp3",
+  "file": "foxy-233.mp3",
   "who": "foxy",
   "text": "Careful! The king would take the queen!"
  },
  "foxy-not-quite-try-again": {
-  "file": "audio/foxy-234.mp3",
+  "file": "foxy-234.mp3",
   "who": "foxy",
   "text": "Not quite. Try again!"
  },
  "foxy-not-there-try-a-glowing-square": {
-  "file": "audio/foxy-235.mp3",
+  "file": "foxy-235.mp3",
   "who": "foxy",
   "text": "Not there. Try a glowing square."
  },
  "foxy-stop-that-pawn": {
-  "file": "audio/foxy-236.mp3",
+  "file": "foxy-236.mp3",
   "who": "foxy",
   "text": "Stop that pawn!"
  },
  "foxy-oh-no-a-pawn-ran-home-try-again": {
-  "file": "audio/foxy-237.mp3",
+  "file": "foxy-237.mp3",
   "who": "foxy",
   "text": "Oh no! A pawn ran home. Try again!"
  },
  "maple-every-piece-has-a-home": {
-  "file": "audio/maple-50.mp3",
+  "file": "maple-50.mp3",
   "who": "maple",
   "text": "Every piece has a home."
  },
  "maple-let-us-try-them": {
-  "file": "audio/maple-51.mp3",
+  "file": "maple-51.mp3",
   "who": "maple",
   "text": "Let us try them!"
  },
  "maple-something-magic-happens": {
-  "file": "audio/maple-52.mp3",
+  "file": "maple-52.mp3",
   "who": "maple",
   "text": "Something magic happens!"
  },
  "maple-there-are-three-ways": {
-  "file": "audio/maple-53.mp3",
+  "file": "maple-53.mp3",
   "who": "maple",
   "text": "There are three ways!"
  },
  "maple-guarded-means-a-friend-protects-it": {
-  "file": "audio/maple-54.mp3",
+  "file": "maple-54.mp3",
   "who": "maple",
   "text": "Guarded means a friend protects it!"
  },
  "maple-castling-and-en-passant": {
-  "file": "audio/maple-55.mp3",
+  "file": "maple-55.mp3",
   "who": "maple",
   "text": "Castling and en passant!"
  },
  "maple-use-everything-you-learned": {
-  "file": "audio/maple-56.mp3",
+  "file": "maple-56.mp3",
   "who": "maple",
   "text": "Use everything you learned!"
  },
  "maple-use-your-queen-and-king-together": {
-  "file": "audio/maple-57.mp3",
+  "file": "maple-57.mp3",
   "who": "maple",
   "text": "Use your queen and king together!"
  },
  "foxy-let-s-play-a-real-game": {
-  "file": "audio/foxy-238.mp3",
+  "file": "foxy-238.mp3",
   "who": "foxy",
   "text": "Let's play a real game!"
  },
  "foxy-you-are-white-you-go-first": {
-  "file": "audio/foxy-239.mp3",
+  "file": "foxy-239.mp3",
   "who": "foxy",
   "text": "You are White. You go first!"
  },
  "foxy-check-protect-your-king": {
-  "file": "audio/foxy-240.mp3",
+  "file": "foxy-240.mp3",
   "who": "foxy",
   "text": "Check! Protect your king!"
  },
  "foxy-checkmate-you-won-the-game": {
-  "file": "audio/foxy-241.mp3",
+  "file": "foxy-241.mp3",
   "who": "foxy",
   "text": "Checkmate! You won the game!"
  },
  "foxy-oh-no-checkmate-good-game": {
-  "file": "audio/foxy-242.mp3",
+  "file": "foxy-242.mp3",
   "who": "foxy",
   "text": "Oh no, checkmate! Good game!"
  },
  "foxy-it-is-a-draw-nobody-can-win": {
-  "file": "audio/foxy-243.mp3",
+  "file": "foxy-243.mp3",
   "who": "foxy",
   "text": "It is a draw. Nobody can win."
  },
  "foxy-no-problem-try-again": {
-  "file": "audio/foxy-244.mp3",
+  "file": "foxy-244.mp3",
   "who": "foxy",
   "text": "No problem. Try again!"
  },
  "foxy-try-the-glowing-piece": {
-  "file": "audio/foxy-245.mp3",
+  "file": "foxy-245.mp3",
   "who": "foxy",
   "text": "Try the glowing piece!"
  },
  "maple-tap-a-piece-then-tap-a-square": {
-  "file": "audio/maple-58.mp3",
+  "file": "maple-58.mp3",
   "who": "maple",
   "text": "Tap a piece, then tap a square."
  },
  "maple-hooray-you-are-a-chess-champion": {
-  "file": "audio/maple-59.mp3",
+  "file": "maple-59.mp3",
   "who": "maple",
   "text": "Hooray! You are a chess champion!"
  },
  "maple-press-the-button-to-play-again": {
-  "file": "audio/maple-60.mp3",
+  "file": "maple-60.mp3",
   "who": "maple",
   "text": "Press the button to play again!"
  }
